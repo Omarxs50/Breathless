@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registro de Residuos</title>
+<style>
+
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+
+:root {
+  --green: #58cc02;
+  --green-dark: #46a302;
+  --green-light: #f1ffe9;
+  --bg: #f0f4f8;
+  --white: #ffffff;
+  --gray: #eee;
+  --text: #2d3748;
+  --subtext: #718096;
+  --shadow: 0 8px 24px rgba(0,0,0,0.10);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+.container {
+  width: 480px;
+  background: var(--white);
+  padding: 28px 28px 24px;
+  border-radius: 24px;
+  box-shadow: var(--shadow);
+}
+
+.progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+.progress {
+  flex: 1;
+  height: 10px;
+  background: var(--gray);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.progress-bar {
+  height: 10px;
+  width: 0%;
+  background: linear-gradient(90deg, var(--green), #a3e635);
+  border-radius: 10px;
+  transition: width .45s cubic-bezier(.4,0,.2,1);
+}
+.step-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--subtext);
+  white-space: nowrap;
+}
+
+h2 {
+  text-align: center;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.subtitle {
+  text-align: center;
+  font-size: 13px;
+  color: var(--subtext);
+  margin-bottom: 16px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.cards.cols-1 {
+  grid-template-columns: 1fr;
+}
+
+.card {
+  border: 2.5px solid #e8edf2;
+  border-radius: 16px;
+  padding: 14px 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color .2s, background .2s, transform .15s;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  user-select: none;
+  position: relative;
+  overflow: hidden;
+}
+
+.card:hover {
+  border-color: var(--green);
+  background: var(--green-light);
+  transform: translateY(-2px);
+}
+
+.card.selected {
+  border-color: var(--green);
+  background: var(--green-light);
+}
+
+.card.pop {
+  animation: pop .25s ease;
+}
+
+@keyframes pop {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(0.93); }
+  100% { transform: scale(1); }
+}
+
+.icon {
+  font-size: 30px;
+  margin-bottom: 6px;
+  display: block;
+}
+
+.input-wrap { margin-top: 16px; }
+.input-wrap input {
+  width: 100%;
+  padding: 15px;
+  font-size: 18px;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  border-radius: 12px;
+  border: 2.5px solid #e8edf2;
+  text-align: center;
+  color: var(--text);
+  outline: none;
+  transition: border-color .2s;
+}
+.input-wrap input:focus { border-color: var(--green); }
+
+.otro-wrap {
+  margin-top: 10px;
+  display: none;
+}
+.otro-wrap.visible { display: block; }
+.otro-wrap input {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 14px;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  border-radius: 12px;
+  border: 2.5px solid var(--green);
+  color: var(--text);
+  outline: none;
+  background: var(--green-light);
+}
+
+.btn {
+  margin-top: 18px;
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 14px;
+  background: var(--green);
+  color: white;
+  font-size: 16px;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background .2s, transform .15s;
+  letter-spacing: 0.3px;
+}
+.btn:hover { background: var(--green-dark); transform: translateY(-1px); }
+.btn:active { transform: scale(0.98); }
+
+.step { display: none; }
+.step.active { display: block; }
+
+#step-resumen .summary-box {
+  background: var(--green-light);
+  border: 2px solid #c5f07a;
+  border-radius: 16px;
+  padding: 18px 20px;
+  margin-top: 14px;
+}
+
+.summary-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px dashed #d4f0a0;
+  font-size: 14px;
+  color: var(--text);
+  position: relative;
+}
+.summary-row:last-child { border-bottom: none; }
+.summary-row .s-icon { font-size: 22px; width: 28px; text-align: center; flex-shrink: 0; }
+.summary-row .s-label { color: var(--subtext); font-weight: 600; min-width: 90px; flex-shrink: 0; }
+.summary-row .s-value { font-weight: 800; flex: 1; }
+
+.edit-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 17px;
+  padding: 2px 4px;
+  border-radius: 6px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s, background .2s, transform .15s;
+  flex-shrink: 0;
+  line-height: 1;
+}
+.edit-mode .edit-btn {
+  opacity: 1;
+  pointer-events: auto;
+}
+.edit-mode .edit-btn:hover {
+  opacity: 1;
+  background: #d4f0a0;
+  transform: scale(1.15);
+}
+.summary-row.editing .edit-btn {
+  opacity: 1;
+  background: #fde68a;
+}
+
+.inline-editor {
+  display: none;
+  position: absolute;
+  top: 50%;
+  right: 32px;
+  transform: translateY(-50%);
+  z-index: 10;
+  background: white;
+  border: 2.5px solid var(--green);
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.14);
+  padding: 8px;
+  min-width: 200px;
+  animation: popIn .18s ease;
+}
+
+@keyframes popIn {
+  from { transform: translateY(-50%) scale(0.92); opacity: 0; }
+  to   { transform: translateY(-50%) scale(1); opacity: 1; }
+}
+
+.inline-editor.open { display: block; }
+
+.mini-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.mini-card {
+  border: 2px solid #e8edf2;
+  border-radius: 10px;
+  padding: 8px 6px;
+  text-align: center;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+  transition: border-color .15s, background .15s;
+  user-select: none;
+}
+.mini-card:hover, .mini-card.active {
+  border-color: var(--green);
+  background: var(--green-light);
+}
+.mini-card .mini-icon { font-size: 20px; display: block; margin-bottom: 3px; }
+
+.inline-text-wrap {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.inline-text-wrap input {
+  flex: 1;
+  padding: 8px 10px;
+  font-size: 14px;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  border-radius: 8px;
+  border: 2px solid #e8edf2;
+  color: var(--text);
+  outline: none;
+  transition: border-color .2s;
+}
+.inline-text-wrap input:focus { border-color: var(--green); }
+.inline-text-wrap button {
+  padding: 8px 12px;
+  background: var(--green);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.inline-peso-wrap {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.inline-peso-wrap input {
+  flex: 1;
+  padding: 8px 10px;
+  font-size: 15px;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  border-radius: 8px;
+  border: 2px solid #e8edf2;
+  color: var(--text);
+  outline: none;
+  transition: border-color .2s;
+}
+.inline-peso-wrap input:focus { border-color: var(--green); }
+.inline-peso-wrap button {
+  padding: 8px 12px;
+  background: var(--green);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.btn-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+.btn-row .btn { margin-top: 0; flex: 1; }
+.btn-edit-all {
+  background: #f0f4f8;
+  color: var(--text);
+  border: 2.5px solid #e2e8f0;
+}
+.btn-edit-all:hover { background: #e2e8f0; transform: translateY(-1px); }
+
+.success-icon {
+  text-align: center;
+  font-size: 52px;
+  margin-bottom: 4px;
+  animation: bounceIn .5s ease;
+}
+
+@keyframes bounceIn {
+  0%   { transform: scale(0.5); opacity: 0; }
+  70%  { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+.cards-scroll {
+  max-height: 340px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.cards-scroll::-webkit-scrollbar { width: 5px; }
+.cards-scroll::-webkit-scrollbar-thumb { background: #c5f07a; border-radius: 10px; }
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="progress-wrap">
+    <div class="progress">
+      <div class="progress-bar" id="progress"></div>
+    </div>
+    <span class="step-label" id="stepLabel">1 / 5</span>
+  </div>
+
+  <form id="formResiduos">
+
+    <div class="step active" id="step-0">
+      <h2>👋 ¿Cuál es tu nombre?</h2>
+      <p class="subtitle">Ingresa tu primer nombre</p>
+      <div class="input-wrap">
+        <input type="text" id="nombre" placeholder="Ej: Carlos" autocomplete="off">
+      </div>
+      <button type="button" class="btn" onclick="guardarNombre()">Continuar →</button>
+    </div>
+
+    <div class="step" id="step-1">
+      <h2>🏨 ¿A qué departamento perteneces?</h2>
+      <p class="subtitle">Selecciona tu área de trabajo</p>
+      <div class="cards cols-1">
+        <div class="card" data-field="departamento" data-value="Steward"><span class="icon">🍽️</span>Steward</div>
+        <div class="card" data-field="departamento" data-value="Áreas Públicas"><span class="icon">🏛️</span>Áreas Públicas</div>
+        <div class="card" data-field="departamento" data-value="Ama de llaves"><span class="icon">🗝️</span>Ama de llaves</div>
+        <div class="card" data-field="departamento" data-value="Lavandería"><span class="icon">🧺</span>Lavandería</div>
+        <div class="card otro-trigger" data-field="departamento" data-value="__otro__"><span class="icon">✏️</span>Otro (especificar)</div>
+      </div>
+      <div class="otro-wrap" id="otro-departamento">
+        <input type="text" id="otro-departamento-input" placeholder="Escribe tu departamento…">
+      </div>
+      <button type="button" class="btn" id="btn-otro-depto" style="display:none;margin-top:14px;" onclick="guardarOtroDepartamento()">Continuar →</button>
+    </div>
+
+    <div class="step" id="step-2">
+      <h2>📍 Área de generación</h2>
+      <p class="subtitle">¿Dónde se generó el residuo?</p>
+      <div class="cards-scroll">
+        <div class="cards cols-1">
+          <div class="card" data-field="area" data-value="Cocina central"><span class="icon">🍳</span>Cocina central</div>
+          <div class="card" data-field="area" data-value="Comedor"><span class="icon">🍽️</span>Comedor</div>
+          <div class="card" data-field="area" data-value="Room service"><span class="icon">🛎️</span>Room service</div>
+          <div class="card" data-field="area" data-value="Baños"><span class="icon">🚻</span>Baños</div>
+          <div class="card" data-field="area" data-value="Lobby"><span class="icon">🏨</span>Lobby</div>
+          <div class="card" data-field="area" data-value="Buffet"><span class="icon">🥗</span>Buffet</div>
+          <div class="card" data-field="area" data-value="Xcellerate"><span class="icon">⚡</span>Xcellerate</div>
+          <div class="card" data-field="area" data-value="Cocinas frías"><span class="icon">🧊</span>Cocinas frías</div>
+          <div class="card" data-field="area" data-value="Cocina Fishnets"><span class="icon">🐟</span>Cocina Fishnets</div>
+          <div class="card" data-field="area" data-value="Pastelería"><span class="icon">🍰</span>Pastelería</div>
+          <div class="card" data-field="area" data-value="Cocina Coquette"><span class="icon">🥂</span>Cocina Coquette</div>
+          <div class="card" data-field="area" data-value="Cocina Silk city"><span class="icon">🌸</span>Cocina Silk city</div>
+          <div class="card" data-field="area" data-value="Oficinas"><span class="icon">💼</span>Oficinas</div>
+          <div class="card" data-field="area" data-value="Cocina Spumante"><span class="icon">🍾</span>Cocina Spumante</div>
+          <div class="card" data-field="area" data-value="Salones"><span class="icon">🎉</span>Salones</div>
+          <div class="card" data-field="area" data-value="Cocina Spoon"><span class="icon">🥄</span>Cocina Spoon</div>
+          <div class="card otro-trigger" data-field="area" data-value="__otro__"><span class="icon">✏️</span>Otro (especificar)</div>
+        </div>
+      </div>
+      <div class="otro-wrap" id="otro-area">
+        <input type="text" id="otro-area-input" placeholder="Escribe el área…">
+      </div>
+      <button type="button" class="btn" id="btn-otro-area" style="display:none;margin-top:14px;" onclick="guardarOtraArea()">Continuar →</button>
+    </div>
+
+    <div class="step" id="step-3">
+      <h2>🗂️ Tipo de residuo</h2>
+      <p class="subtitle">¿Cómo se clasifica este residuo?</p>
+      <div class="cards">
+        <div class="card" data-field="tipo" data-value="Orgánicos"><span class="icon">🌱</span>Orgánicos</div>
+        <div class="card" data-field="tipo" data-value="Inorgánicos"><span class="icon">🗑️</span>Inorgánicos</div>
+        <div class="card" data-field="tipo" data-value="Reciclables"><span class="icon">♻️</span>Reciclables</div>
+        <div class="card" data-field="tipo" data-value="Peligrosos"><span class="icon">⚠️</span>Peligrosos</div>
+      </div>
+    </div>
+
+    <div class="step" id="step-4">
+      <h2>⚖️ Peso del residuo (kg)</h2>
+      <p class="subtitle">Ingresa el peso aproximado</p>
+      <div class="input-wrap">
+        <input type="number" id="peso" placeholder="Ejemplo: 2.5" step="0.1" min="0.1">
+      </div>
+      <button type="button" class="btn" onclick="guardarPeso()">Continuar →</button>
+    </div>
+
+    <div class="step" id="step-resumen">
+      <div class="success-icon">✅</div>
+      <h2>¡Listo! Confirma el registro</h2>
+      <p class="subtitle">Revisa los datos antes de guardar</p>
+      <div class="summary-box" id="summaryContent"></div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-edit-all" id="btnEditar" onclick="toggleEditMode()">✏️ Editar</button>
+        <button type="button" class="btn" id="btnGuardar" onclick="guardar()">💾 Guardar</button>
+      </div>
+      <button type="button" class="btn" id="btnSalir" style="background:#e2e8f0;color:#b0bac8;margin-top:10px;cursor:not-allowed;" onclick="salir()" disabled>🚪 Salir</button>
+      <button type="button" class="btn" id="btnNuevo" style="background:#e2e8f0;color:#b0bac8;margin-top:10px;cursor:not-allowed;" onclick="reiniciar()" disabled>🔄 Nuevo registro</button>
+    </div>
+
+  </form>
+</div>
+
+<script>
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+// 🎵 Acorde arpegiado suave — Do mayor (C5, E5, G5)
+function playClick() {
+  const chord = [523.25, 659.25, 783.99];
+  chord.forEach((freq, i) => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    const t = audioCtx.currentTime + i * 0.05;
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(0.12, t + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+    osc.start(t);
+    osc.stop(t + 0.35);
+  });
+}
+
+// 🎶 Fanfarria de éxito ascendente
+function playSuccess() {
+  const notes = [523, 659, 784, 1047];
+  notes.forEach((freq, i) => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    const t = audioCtx.currentTime + i * 0.1;
+    gain.gain.setValueAtTime(0.15, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.4);
+    osc.start(t);
+    osc.stop(t + 0.4);
+  });
+}
+
+let step = 0;
+const TOTAL_STEPS = 5;
+const progressBar = document.getElementById("progress");
+const stepLabel = document.getElementById("stepLabel");
+const registro = {};
+let editModeActive = false;
+let openEditorKey = null;
+
+function updateProgress() {
+  const pct = ((step + 1) / (TOTAL_STEPS + 1)) * 100;
+  progressBar.style.width = pct + "%";
+  stepLabel.textContent = step < TOTAL_STEPS ? `${step + 1} / ${TOTAL_STEPS}` : "✓";
+}
+
+function guardarNombre() {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const val = document.getElementById("nombre").value.trim();
+  if (!val) { alert("⚠️ Ingresa tu nombre"); return; }
+  playClick();
+  registro.nombre = val;
+  nextStep();
+}
+
+function guardarOtroDepartamento() {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const val = document.getElementById("otro-departamento-input").value.trim();
+  if (!val) { alert("⚠️ Especifica tu departamento"); return; }
+  playClick();
+  registro.departamento = val;
+  document.querySelectorAll('#step-1 .card').forEach(c => c.classList.remove("selected"));
+  nextStep();
+}
+
+function guardarOtraArea() {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const val = document.getElementById("otro-area-input").value.trim();
+  if (!val) { alert("⚠️ Especifica el área"); return; }
+  playClick();
+  registro.area = val;
+  document.querySelectorAll('#step-2 .card').forEach(c => c.classList.remove("selected"));
+  nextStep();
+}
+
+document.querySelectorAll(".card").forEach(card => {
+  card.addEventListener("click", () => {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    playClick();
+    card.classList.add("pop");
+    card.addEventListener("animationend", () => card.classList.remove("pop"), { once: true });
+
+    const field = card.dataset.field;
+    const value = card.dataset.value;
+
+    if (value === "__otro__") {
+      card.parentElement.querySelectorAll(".card").forEach(c => c.classList.remove("selected"));
+      card.classList.add("selected");
+      if (field === "departamento") {
+        document.getElementById("otro-departamento").classList.add("visible");
+        document.getElementById("btn-otro-depto").style.display = "block";
+        document.getElementById("otro-departamento-input").focus();
+      } else if (field === "area") {
+        document.getElementById("otro-area").classList.add("visible");
+        document.getElementById("btn-otro-area").style.display = "block";
+        document.getElementById("otro-area-input").focus();
+      }
+      return;
+    }
+
+    if (field === "departamento") {
+      document.getElementById("otro-departamento").classList.remove("visible");
+      document.getElementById("btn-otro-depto").style.display = "none";
+    }
+    if (field === "area") {
+      document.getElementById("otro-area").classList.remove("visible");
+      document.getElementById("btn-otro-area").style.display = "none";
+    }
+
+    registro[field] = value;
+    card.parentElement.querySelectorAll(".card").forEach(c => c.classList.remove("selected"));
+    card.classList.add("selected");
+    setTimeout(() => nextStep(), 380);
+  });
+});
+
+document.getElementById("nombre").addEventListener("keydown", e => {
+  if (e.key === "Enter") guardarNombre();
+});
+
+function nextStep() {
+  document.querySelectorAll(".step").forEach(s => s.classList.remove("active"));
+  step++;
+  updateProgress();
+  if (step >= TOTAL_STEPS) {
+    mostrarResumen();
+    return;
+  }
+  document.getElementById(`step-${step}`).classList.add("active");
+}
+
+function guardarPeso() {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const pesoVal = document.getElementById("peso").value;
+  if (!pesoVal || parseFloat(pesoVal) <= 0) {
+    alert("⚠️ Ingresa un peso válido");
+    return;
+  }
+  playClick();
+  registro.peso = pesoVal + " kg";
+  nextStep();
+}
+
+const fieldDefs = {
+  nombre: { label: "Nombre", icon: "👤", type: "text" },
+  departamento: {
+    label: "Depto.", icon: "🏨", type: "cards",
+    options: [
+      { value: "Steward",        icon: "🍽️" },
+      { value: "Áreas Públicas", icon: "🏛️" },
+      { value: "Ama de llaves",  icon: "🗝️" },
+      { value: "Lavandería",     icon: "🧺" },
+    ]
+  },
+  area: {
+    label: "Área", icon: "📍", type: "cards",
+    options: [
+      { value: "Cocina central",   icon: "🍳" },
+      { value: "Comedor",          icon: "🍽️" },
+      { value: "Room service",     icon: "🛎️" },
+      { value: "Baños",            icon: "🚻" },
+      { value: "Lobby",            icon: "🏨" },
+      { value: "Buffet",           icon: "🥗" },
+      { value: "Xcellerate",       icon: "⚡" },
+      { value: "Cocinas frías",    icon: "🧊" },
+      { value: "Cocina Fishnets",  icon: "🐟" },
+      { value: "Pastelería",       icon: "🍰" },
+      { value: "Cocina Coquette",  icon: "🥂" },
+      { value: "Cocina Silk city", icon: "🌸" },
+      { value: "Oficinas",         icon: "💼" },
+      { value: "Cocina Spumante",  icon: "🍾" },
+      { value: "Salones",          icon: "🎉" },
+      { value: "Cocina Spoon",     icon: "🥄" },
+    ]
+  },
+  tipo: {
+    label: "Tipo", icon: "🗂️", type: "cards",
+    options: [
+      { value: "Orgánicos",    icon: "🌱" },
+      { value: "Inorgánicos",  icon: "🗑️" },
+      { value: "Reciclables",  icon: "♻️" },
+      { value: "Peligrosos",   icon: "⚠️" },
+    ]
+  },
+  peso: { label: "Peso", icon: "⚖️", type: "number" },
+};
+
+function mostrarResumen() {
+  renderSummary();
+  document.getElementById("step-resumen").classList.add("active");
+  playSuccess();
+}
+
+function renderSummary() {
+  const box = document.getElementById("summaryContent");
+  box.innerHTML = "";
+
+  Object.entries(fieldDefs).forEach(([key, meta]) => {
+    const val = registro[key] || "—";
+    const row = document.createElement("div");
+    row.className = "summary-row";
+    row.dataset.key = key;
+
+    row.innerHTML = `
+      <span class="s-icon">${meta.icon}</span>
+      <span class="s-label">${meta.label}</span>
+      <span class="s-value" id="sval-${key}">${val}</span>
+      <button type="button" class="edit-btn" title="Editar ${meta.label}" data-key="${key}">✏️</button>
+    `;
+
+    const editor = document.createElement("div");
+    editor.className = "inline-editor";
+    editor.id = `editor-${key}`;
+
+    if (meta.type === "cards") {
+      const grid = document.createElement("div");
+      grid.className = "mini-cards";
+      meta.options.forEach(opt => {
+        const mc = document.createElement("div");
+        mc.className = "mini-card" + (registro[key] === opt.value ? " active" : "");
+        mc.innerHTML = `<span class="mini-icon">${opt.icon}</span>${opt.value}`;
+        mc.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          playClick();
+          registro[key] = opt.value;
+          document.getElementById(`sval-${key}`).textContent = opt.value;
+          grid.querySelectorAll(".mini-card").forEach(c => c.classList.remove("active"));
+          mc.classList.add("active");
+          setTimeout(() => closeEditor(key), 220);
+        });
+        grid.appendChild(mc);
+      });
+      editor.appendChild(grid);
+    } else if (meta.type === "number") {
+      const wrap = document.createElement("div");
+      wrap.className = "inline-peso-wrap";
+      const rawVal = registro[key] ? registro[key].replace(" kg", "") : "";
+      wrap.innerHTML = `
+        <input type="number" id="inline-peso-input" value="${rawVal}" step="0.1" min="0.1" placeholder="kg">
+        <button type="button" onclick="saveInlinePeso()">✓</button>
+      `;
+      editor.appendChild(wrap);
+    } else if (meta.type === "text") {
+      const wrap = document.createElement("div");
+      wrap.className = "inline-text-wrap";
+      wrap.innerHTML = `
+        <input type="text" id="inline-text-${key}" value="${registro[key] || ''}" placeholder="Escribe…">
+        <button type="button" onclick="saveInlineText('${key}')">✓</button>
+      `;
+      editor.appendChild(wrap);
+    }
+
+    row.appendChild(editor);
+
+    row.querySelector(".edit-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      toggleEditor(key);
+    });
+
+    box.appendChild(row);
+  });
+
+  const now = new Date().toLocaleString("es-MX", { dateStyle: "short", timeStyle: "short" });
+  const rowFecha = document.createElement("div");
+  rowFecha.className = "summary-row";
+  rowFecha.innerHTML = `<span class="s-icon">📅</span><span class="s-label">Fecha</span><span class="s-value">${now}</span>`;
+  box.appendChild(rowFecha);
+
+  document.addEventListener("click", closeAllEditors);
+}
+
+function toggleEditor(key) {
+  if (openEditorKey && openEditorKey !== key) closeEditor(openEditorKey);
+  const editor = document.getElementById(`editor-${key}`);
+  const row = editor.closest(".summary-row");
+  if (editor.classList.contains("open")) {
+    closeEditor(key);
+  } else {
+    editor.classList.add("open");
+    row.classList.add("editing");
+    openEditorKey = key;
+    const inp = editor.querySelector("input");
+    if (inp) inp.focus();
+  }
+}
+
+function closeEditor(key) {
+  const editor = document.getElementById(`editor-${key}`);
+  if (!editor) return;
+  editor.classList.remove("open");
+  editor.closest(".summary-row").classList.remove("editing");
+  if (openEditorKey === key) openEditorKey = null;
+}
+
+function closeAllEditors(e) {
+  if (!e.target.closest(".inline-editor") && !e.target.closest(".edit-btn")) {
+    if (openEditorKey) closeEditor(openEditorKey);
+  }
+}
+
+function saveInlinePeso() {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const inp = document.getElementById("inline-peso-input");
+  const val = inp.value;
+  if (!val || parseFloat(val) <= 0) { alert("⚠️ Peso inválido"); return; }
+  playClick();
+  registro.peso = val + " kg";
+  document.getElementById("sval-peso").textContent = registro.peso;
+  closeEditor("peso");
+}
+
+function saveInlineText(key) {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const inp = document.getElementById(`inline-text-${key}`);
+  const val = inp.value.trim();
+  if (!val) { alert("⚠️ Campo vacío"); return; }
+  playClick();
+  registro[key] = val;
+  document.getElementById(`sval-${key}`).textContent = val;
+  closeEditor(key);
+}
+
+function toggleEditMode() {
+  editModeActive = !editModeActive;
+  const btnEditar = document.getElementById("btnEditar");
+  const summaryBox = document.getElementById("summaryContent");
+  if (editModeActive) {
+    btnEditar.textContent = "✅ Listo";
+    btnEditar.style.background = "#fef08a";
+    btnEditar.style.color = "#92400e";
+    btnEditar.style.border = "2.5px solid #fde047";
+    summaryBox.classList.add("edit-mode");
+  } else {
+    btnEditar.textContent = "✏️ Editar";
+    btnEditar.style.background = "#f0f4f8";
+    btnEditar.style.color = "var(--text)";
+    btnEditar.style.border = "2.5px solid #e2e8f0";
+    summaryBox.classList.remove("edit-mode");
+    if (openEditorKey) closeEditor(openEditorKey);
+  }
+}
+
+async function guardar() {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  playClick();
+
+  const payload = {
+    nombre:       registro.nombre,
+    departamento: registro.departamento,
+    area:         registro.area,
+    tipo_residuo: registro.tipo,
+    peso_kg:      parseFloat(registro.peso),
+  };
+
+  try {
+    const res = await fetch('/api/residuos', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify(payload),
+    });
+
+    if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+
+    const btnGuardar = document.getElementById("btnGuardar");
+    btnGuardar.disabled = true;
+    btnGuardar.style.background = "#c6f6d5";
+    btnGuardar.style.color = "#276749";
+    btnGuardar.textContent = "✅ Guardado";
+
+    const btnEditar = document.getElementById("btnEditar");
+    btnEditar.disabled = true;
+    btnEditar.style.opacity = "0.4";
+    btnEditar.style.cursor = "not-allowed";
+
+    const btnSalir = document.getElementById("btnSalir");
+    btnSalir.disabled = false;
+    btnSalir.style.background = "#58cc02";
+    btnSalir.style.color = "white";
+    btnSalir.style.cursor = "pointer";
+
+    const btnNuevo = document.getElementById("btnNuevo");
+    btnNuevo.disabled = false;
+    btnNuevo.style.background = "#e2e8f0";
+    btnNuevo.style.color = "#4a5568";
+    btnNuevo.style.cursor = "pointer";
+
+    document.querySelectorAll(".edit-btn").forEach(b => {
+      b.disabled = true;
+      b.style.opacity = "0.2";
+      b.style.cursor = "default";
+    });
+
+  } catch (err) {
+    console.error('Error al guardar residuo:', err);
+    alert('No se pudo guardar el registro. Revisa tu conexión e intenta de nuevo.');
+  }
+}
+
+function salir() {
+  window.location.href = "colaborador.html";
+}
+
+function reiniciar() {
+  Object.keys(registro).forEach(k => delete registro[k]);
+  step = 0;
+  editModeActive = false;
+  openEditorKey = null;
+
+  document.querySelectorAll(".card").forEach(c => c.classList.remove("selected"));
+  document.getElementById("nombre").value = "";
+  document.getElementById("peso").value = "";
+  document.getElementById("otro-departamento-input").value = "";
+  document.getElementById("otro-area-input").value = "";
+  document.getElementById("otro-departamento").classList.remove("visible");
+  document.getElementById("otro-area").classList.remove("visible");
+  document.getElementById("btn-otro-depto").style.display = "none";
+  document.getElementById("btn-otro-area").style.display = "none";
+
+  document.querySelectorAll(".step").forEach(s => s.classList.remove("active"));
+  document.getElementById("step-0").classList.add("active");
+
+  const btnGuardar = document.getElementById("btnGuardar");
+  btnGuardar.disabled = false;
+  btnGuardar.style.background = "#58cc02";
+  btnGuardar.style.color = "white";
+  btnGuardar.style.cursor = "pointer";
+  btnGuardar.textContent = "💾 Guardar";
+
+  const btnEditar = document.getElementById("btnEditar");
+  btnEditar.disabled = false;
+  btnEditar.style.opacity = "1";
+  btnEditar.style.cursor = "pointer";
+  btnEditar.textContent = "✏️ Editar";
+  btnEditar.style.background = "#f0f4f8";
+  btnEditar.style.color = "var(--text)";
+  btnEditar.style.border = "2.5px solid #e2e8f0";
+
+  const btnSalir = document.getElementById("btnSalir");
+  btnSalir.disabled = true;
+  btnSalir.style.background = "#e2e8f0";
+  btnSalir.style.color = "#b0bac8";
+  btnSalir.style.cursor = "not-allowed";
+
+  const btnNuevo = document.getElementById("btnNuevo");
+  btnNuevo.disabled = true;
+  btnNuevo.style.background = "#e2e8f0";
+  btnNuevo.style.color = "#b0bac8";
+  btnNuevo.style.cursor = "not-allowed";
+
+  document.removeEventListener("click", closeAllEditors);
+  updateProgress();
+}
+
+updateProgress();
+</script>
+</body>
+</html>

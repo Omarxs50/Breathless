@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📊 Registros de Huéspedes</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+
+:root{
+  --green:#58cc02;
+  --green-dark:#46a302;
+  --green-light:#f1ffe9;
+  --green-border:#d4f0a0;
+  --bg:#f7fef0;
+  --white:#ffffff;
+  --text:#2d3748;
+  --subtext:#718096;
+  --shadow:0 8px 28px rgba(88,204,2,0.12);
+  --red:#ff4b4b;
+  --blue:#1cb0f6;
+  --radius:16px;
+}
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  font-family:'Nunito',sans-serif;
+  background:var(--bg);
+  min-height:100vh;
+  padding:24px 20px 60px;
+  color:var(--text);
+}
+
+.container{
+  width:100%;
+  max-width:1200px;
+  margin:auto;
+}
+
+.header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:15px;
+  margin-bottom:24px;
+}
+
+h1{
+  font-size:28px;
+  font-weight:900;
+}
+
+h1 span{
+  color:var(--green);
+}
+
+.filters{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+.filters select,
+.filters input{
+  padding:10px 14px;
+  border-radius:12px;
+  border:2px solid var(--green-border);
+  font-family:'Nunito',sans-serif;
+  font-weight:700;
+  background:white;
+  outline:none;
+}
+
+.filters select:focus,
+.filters input:focus{
+  border-color:var(--green);
+}
+
+.btn{
+  padding:10px 16px;
+  border:none;
+  border-radius:12px;
+  background:var(--green);
+  color:white;
+  font-weight:800;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.btn:hover{
+  transform:translateY(-1px);
+  background:var(--green-dark);
+}
+
+.btn-outline{
+  background:white;
+  color:var(--green-dark);
+  border:2px solid var(--green-border);
+}
+
+.btn-danger{
+  background:var(--red);
+}
+
+.table-wrapper{
+  background:white;
+  border-radius:20px;
+  overflow:auto;
+  border:2px solid var(--green-border);
+  box-shadow:var(--shadow);
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+}
+
+thead{
+  background:linear-gradient(135deg,var(--green),#78d500);
+}
+
+thead th{
+  color:white;
+  padding:14px 16px;
+  text-align:left;
+  font-size:13px;
+  font-weight:800;
+  white-space:nowrap;
+}
+
+tbody td{
+  padding:12px 16px;
+  border-bottom:1px solid #eef7e8;
+  font-weight:600;
+  white-space:nowrap;
+}
+
+tbody tr:hover{
+  background:var(--green-light);
+}
+
+.badge-temporada{
+  display:inline-block;
+  padding:5px 12px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:800;
+}
+
+.badge-alta{
+  background:#fff3cd;
+  color:#92400e;
+}
+
+.badge-media{
+  background:#dbeafe;
+  color:#1e40af;
+}
+
+.badge-baja{
+  background:#d1fae5;
+  color:#065f46;
+}
+
+.badge-periodo{
+  background:#edf2f7;
+  padding:4px 10px;
+  border-radius:20px;
+  font-size:11px;
+  font-weight:800;
+}
+
+.acciones{
+  display:flex;
+  gap:8px;
+}
+
+.icon-btn{
+  border:none;
+  padding:8px 10px;
+  border-radius:10px;
+  cursor:pointer;
+  font-size:14px;
+  font-weight:800;
+}
+
+.icon-btn.edit{
+  background:#dcfce7;
+}
+
+.icon-btn.delete{
+  background:#fee2e2;
+}
+
+.modal{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.35);
+  backdrop-filter:blur(4px);
+  justify-content:center;
+  align-items:center;
+  z-index:999;
+}
+
+.modal.active{
+  display:flex;
+}
+
+.modal-content{
+  width:100%;
+  max-width:520px;
+  background:white;
+  border-radius:24px;
+  padding:30px;
+  border:2px solid var(--green-border);
+  box-shadow:0 20px 60px rgba(0,0,0,.18);
+  max-height:90vh;
+  overflow-y:auto;
+}
+
+.modal-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:20px;
+}
+
+.close{
+  cursor:pointer;
+  font-size:28px;
+}
+
+.form-group{
+  margin-bottom:16px;
+}
+
+.form-group label{
+  display:block;
+  margin-bottom:6px;
+  font-size:13px;
+  font-weight:800;
+  color:var(--subtext);
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea{
+  width:100%;
+  padding:12px 14px;
+  border-radius:12px;
+  border:2px solid #e8edf2;
+  font-family:'Nunito',sans-serif;
+  font-weight:700;
+  outline:none;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus{
+  border-color:var(--green);
+}
+
+.modal-actions{
+  display:flex;
+  gap:10px;
+  margin-top:20px;
+}
+
+.modal-actions button{
+  flex:1;
+}
+
+.resumen-total{
+  margin-top:24px;
+  background:var(--green-light);
+  border:2px solid var(--green-border);
+  padding:18px 22px;
+  border-radius:18px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+}
+
+.total-label{
+  font-weight:800;
+}
+
+.total-value{
+  font-size:28px;
+  font-weight:900;
+  color:var(--green-dark);
+}
+
+.total-detalle{
+  font-size:12px;
+  color:var(--subtext);
+}
+
+@media(max-width:768px){
+
+  .header{
+    flex-direction:column;
+    align-items:flex-start;
+  }
+
+  .filters{
+    width:100%;
+  }
+
+  .filters select,
+  .filters input,
+  .btn{
+    width:100%;
+  }
+
+  .modal-content{
+    width:95%;
+  }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="header">
+
+    <h1>📊 <span>Registros de Huéspedes</span></h1>
+
+    <div class="filters">
+
+      <select id="filtroAnio">
+        <option value="todos">🌍 Todos los años</option>
+      </select>
+
+      <button class="btn" onclick="cargarRegistros()">
+        🔍 Buscar
+      </button>
+
+      <button class="btn btn-outline"
+        onclick="window.location.href='huespedes.html'">
+        ✏️ Nuevo Registro
+      </button>
+
+      <button class="btn btn-outline"
+        onclick="window.location.href='index.html'">
+        🏠 Inicio
+      </button>
+
+    </div>
+
+  </div>
+
+  <div class="table-wrapper">
+
+    <table>
+
+      <thead>
+        <tr>
+          <th>Año</th>
+          <th>Mes</th>
+          <th>Período</th>
+          <th>Huéspedes</th>
+          <th>Noches</th>
+          <th>Temporada</th>
+          <th>Notas</th>
+          <th>Registrado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+
+      <tbody id="tbodyRegistros">
+        <tr>
+          <td colspan="9" style="text-align:center">
+            Cargando...
+          </td>
+        </tr>
+      </tbody>
+
+    </table>
+
+  </div>
+
+  <div class="resumen-total" id="resumenTotal" style="display:none;">
+
+    <div>
+      <span class="total-label">
+        📈 TOTAL DE HUÉSPEDES:
+      </span>
+
+      <div class="total-detalle">
+        💡 Si existe "Mes Completo", reemplaza semanas/quincenas
+      </div>
+    </div>
+
+    <span class="total-value" id="totalHuespedes">
+      0
+    </span>
+
+  </div>
+
+</div>
+
+<!-- MODAL -->
+
+<div id="modalEditar" class="modal">
+
+  <div class="modal-content">
+
+    <div class="modal-header">
+
+      <h2 id="modalTitulo">
+        ✏️ Editar Registro
+      </h2>
+
+      <span class="close" onclick="cerrarModal()">
+        &times;
+      </span>
+
+    </div>
+
+    <form id="formEditar">
+
+      <input type="hidden" id="editId">
+
+      <div class="form-group">
+        <label>Año</label>
+        <input type="number" id="editAnio" required>
+      </div>
+
+      <div class="form-group">
+
+        <label>Mes</label>
+
+        <select id="editMes" required>
+          <option value="1">Enero</option>
+          <option value="2">Febrero</option>
+          <option value="3">Marzo</option>
+          <option value="4">Abril</option>
+          <option value="5">Mayo</option>
+          <option value="6">Junio</option>
+          <option value="7">Julio</option>
+          <option value="8">Agosto</option>
+          <option value="9">Septiembre</option>
+          <option value="10">Octubre</option>
+          <option value="11">Noviembre</option>
+          <option value="12">Diciembre</option>
+        </select>
+
+      </div>
+
+      <div class="form-group">
+
+        <label>Período</label>
+
+        <select id="editPeriodo" required>
+          <option value="mes_completo">📊 Mes Completo</option>
+          <option value="quincena1">📅 Primera Quincena</option>
+          <option value="quincena2">📅 Segunda Quincena</option>
+          <option value="semana1">📆 Semana 1</option>
+          <option value="semana2">📆 Semana 2</option>
+          <option value="semana3">📆 Semana 3</option>
+          <option value="semana4">📆 Semana 4</option>
+        </select>
+
+      </div>
+
+      <div class="form-group">
+        <label>Total Huéspedes</label>
+        <input type="number" id="editTotal" required>
+      </div>
+
+      <div class="form-group">
+        <label>Noches Promedio</label>
+        <input type="number" step="0.1" id="editNoches" required>
+      </div>
+
+      <div class="form-group">
+
+        <label>Temporada</label>
+
+        <select id="editTemporada" required>
+          <option value="alta">🔥 Alta</option>
+          <option value="media">🌤️ Media</option>
+          <option value="baja">🌧️ Baja</option>
+        </select>
+
+      </div>
+
+      <div class="form-group">
+        <label>Notas</label>
+        <textarea id="editNotas" rows="3"></textarea>
+      </div>
+
+      <div class="modal-actions">
+
+        <button type="button" class="btn"
+          onclick="guardarEdicion()">
+          💾 Guardar
+        </button>
+
+        <button type="button" class="btn btn-danger"
+          onclick="eliminarRegistro()">
+          🗑️ Eliminar
+        </button>
+
+        <button type="button" class="btn btn-outline"
+          onclick="cerrarModal()">
+          Cancelar
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+</div>
+
+<script>
+
+const MESES = [
+  '',
+  'Enero',
+  'Febrero',
+  'Marzo',
+  'Abril',
+  'Mayo',
+  'Junio',
+  'Julio',
+  'Agosto',
+  'Septiembre',
+  'Octubre',
+  'Noviembre',
+  'Diciembre'
+];
+
+const PERIODOS = {
+  mes_completo:'Mes Completo',
+  quincena1:'1ra Quincena',
+  quincena2:'2da Quincena',
+  semana1:'Semana 1',
+  semana2:'Semana 2',
+  semana3:'Semana 3',
+  semana4:'Semana 4'
+};
+
+const TEMP_CLASE = {
+  alta:'badge-alta',
+  media:'badge-media',
+  baja:'badge-baja'
+};
+
+const TEMP_NOMBRE = {
+  alta:'Alta 🔥',
+  media:'Media 🌤️',
+  baja:'Baja 🌧️'
+};
+
+let registrosActuales = [];
+
+
+async function cargarRegistros(){
+
+  const anio = document.getElementById('filtroAnio').value;
+
+  // 🔥 Anti-cache REAL
+  let url = `/api/huespedes/listado?_t=${Date.now()}`;
+
+  if(anio && anio !== 'todos'){
+    url += `&anio=${anio}`;
+  }
+
+  try{
+
+    // 🔄 Estado visual mientras actualiza
+    document.getElementById('tbodyRegistros').innerHTML =
+    `
+    <tr>
+      <td colspan="9" style="text-align:center">
+        🔄 Actualizando registros...
+      </td>
+    </tr>
+    `;
+
+    const res = await fetch(url,{
+      method:'GET',
+      credentials:'include',
+      cache:'no-store',
+      headers:{
+        'Cache-Control':'no-cache',
+        'Pragma':'no-cache',
+        'Expires':'0'
+      }
+    });
+
+    if(!res.ok){
+      throw new Error('Error HTTP');
+    }
+
+    const data = await res.json();
+
+    console.log('📦 Datos actualizados:', data);
+
+    if(data.ok){
+
+      // 🔥 Normalizar tipos
+      registrosActuales = data.registros.map(r => ({
+        ...r,
+        id_huesped:Number(r.id_huesped),
+        total_huespedes:Number(r.total_huespedes),
+        noches_promedio:Number(r.noches_promedio)
+      }));
+
+      mostrarTabla(registrosActuales);
+
+      mostrarResumen(registrosActuales);
+
+      cargarAnios(data.aniosDisponibles);
+
+    }else{
+
+      document.getElementById('tbodyRegistros').innerHTML =
+      `
+      <tr>
+        <td colspan="9" style="text-align:center">
+          ❌ Error al cargar registros
+        </td>
+      </tr>
+      `;
+
+    }
+
+  }catch(err){
+
+    console.error('❌ Error cargarRegistros:', err);
+
+    document.getElementById('tbodyRegistros').innerHTML =
+    `
+    <tr>
+      <td colspan="9" style="text-align:center">
+        ❌ Error de conexión
+      </td>
+    </tr>
+    `;
+
+  }
+
+}
+
+
+
+function mostrarTabla(registros){
+
+  const tbody = document.getElementById('tbodyRegistros');
+
+  if(!registros || registros.length === 0){
+
+    tbody.innerHTML =
+    `
+    <tr>
+      <td colspan="9" style="text-align:center">
+        📭 No hay registros
+      </td>
+    </tr>
+    `;
+
+    return;
+
+  }
+
+  tbody.innerHTML = registros.map(r => {
+
+    return `
+    <tr>
+
+      <td>${r.anio}</td>
+
+      <td>${MESES[r.mes]}</td>
+
+      <td>
+        <span class="badge-periodo">
+          ${PERIODOS[r.periodo] || 'Mes Completo'}
+        </span>
+      </td>
+
+      <td>
+        <strong>
+          ${Number(r.total_huespedes).toLocaleString()}
+        </strong>
+      </td>
+
+      <td>${r.noches_promedio}</td>
+
+      <td>
+        <span class="badge-temporada ${TEMP_CLASE[r.temporada]}">
+          ${TEMP_NOMBRE[r.temporada]}
+        </span>
+      </td>
+
+      <td>
+        ${r.notas || '—'}
+      </td>
+
+      <td>
+        ${r.registrado_por_nombre || '—'}
+      </td>
+
+      <td class="acciones">
+
+
+      <button class="icon-btn edit"
+        onclick="abrirModalEditar(${Number(r.id_huesped)})">
+        ✏️
+      </button>
+
+      <button class="icon-btn delete"
+        onclick="eliminarRegistroDirecto(${Number(r.id_huesped)})">
+        🗑️
+      </button>
+
+      </td>
+
+    </tr>
+    `;
+
+  }).join('');
+
+}
+
+function cargarAnios(anios){
+
+  const select = document.getElementById('filtroAnio');
+
+  select.innerHTML =
+  `
+  <option value="todos">
+    🌍 Todos los años
+  </option>
+  `;
+
+  if(anios){
+
+    anios.forEach(a => {
+
+      select.innerHTML +=
+      `
+      <option value="${a}">
+        ${a}
+      </option>
+      `;
+
+    });
+
+  }
+
+}
+
+function mostrarResumen(registros){
+
+  const porMes = {};
+
+  registros.forEach(r => {
+
+    const key = `${r.anio}-${r.mes}`;
+
+    if(!porMes[key]){
+
+      porMes[key] = {
+        tieneCompleto:false,
+        valorCompleto:0,
+        sumaParciales:0
+      };
+
+    }
+
+    if(r.periodo === 'mes_completo'){
+
+      porMes[key].tieneCompleto = true;
+
+      porMes[key].valorCompleto =
+      Number(r.total_huespedes);
+
+    }else{
+
+      porMes[key].sumaParciales +=
+      Number(r.total_huespedes);
+
+    }
+
+  });
+
+  let total = 0;
+
+  for(const mes in porMes){
+
+    if(porMes[mes].tieneCompleto){
+
+      total += porMes[mes].valorCompleto;
+
+    }else{
+
+      total += porMes[mes].sumaParciales;
+
+    }
+
+  }
+
+  const resumen = document.getElementById('resumenTotal');
+  const totalSpan = document.getElementById('totalHuespedes');
+
+  if(registros.length > 0){
+
+    resumen.style.display = 'flex';
+
+    totalSpan.textContent =
+    total.toLocaleString() + ' huéspedes';
+
+  }else{
+
+    resumen.style.display = 'none';
+
+  }
+
+}
+
+async function abrirModalEditar(id){
+
+  const registro =
+  registrosActuales.find(
+    r => Number(r.id_huesped) === Number(id)
+  );
+
+  if(!registro){
+
+    alert('❌ Registro no encontrado');
+
+    return;
+
+  }
+
+  console.log('✏️ Editando:', registro);
+
+  document.getElementById('editId').value =
+  Number(registro.id_huesped);
+
+  document.getElementById('editAnio').value =
+  Number(registro.anio);
+
+  document.getElementById('editMes').value =
+  Number(registro.mes);
+
+  document.getElementById('editPeriodo').value =
+  registro.periodo || 'mes_completo';
+
+  document.getElementById('editTotal').value =
+  Number(registro.total_huespedes);
+
+  document.getElementById('editNoches').value =
+  Number(registro.noches_promedio);
+
+  document.getElementById('editTemporada').value =
+  registro.temporada;
+
+  document.getElementById('editNotas').value =
+  registro.notas || '';
+
+  document.getElementById('modalTitulo').textContent =
+  `✏️ Editando ${MESES[registro.mes]} ${registro.anio}`;
+
+  const modal = document.getElementById('modalEditar');
+
+  modal.classList.add('active');
+
+  modal.style.display = 'flex';
+
+}
+
+
+function cerrarModal(){
+
+  const modal =
+  document.getElementById('modalEditar');
+
+  modal.classList.remove('active');
+
+  modal.style.display = 'none';
+
+}
+
+async function guardarEdicion(){
+
+  const payload = {
+
+    id:parseInt(
+      document.getElementById('editId').value
+    ),
+
+    anio:parseInt(
+      document.getElementById('editAnio').value
+    ),
+
+    mes:parseInt(
+      document.getElementById('editMes').value
+    ),
+
+    periodo:
+    document.getElementById('editPeriodo').value,
+
+    total_huespedes:parseInt(
+      document.getElementById('editTotal').value
+    ),
+
+    noches_promedio:parseFloat(
+      document.getElementById('editNoches').value
+    ),
+
+    temporada:
+    document.getElementById('editTemporada').value,
+
+    notas:
+    document.getElementById('editNotas').value || null
+
+  };
+
+  try{
+
+    const res = await fetch('/api/huespedes',{
+
+      method:'POST',
+
+      headers:{
+        'Content-Type':'application/json'
+      },
+
+      credentials:'include',
+
+      cache:'no-store',
+
+      body:JSON.stringify(payload)
+
+    });
+
+    const data = await res.json();
+
+    if(data.ok){
+
+      alert('✅ Registro actualizado');
+
+      cerrarModal();
+
+      await cargarRegistros();
+
+    }else{
+
+      alert('❌ Error: ' + data.mensaje);
+
+    }
+
+  }catch(err){
+
+    console.error(err);
+
+    alert('❌ Error al guardar');
+
+  }
+
+}
+
+async function eliminarRegistro(){
+
+  const id =
+  document.getElementById('editId').value;
+
+  if(!confirm('¿Eliminar este registro?')) return;
+
+  try{
+
+    const res = await fetch(
+      `/api/huespedes/${id}`,
+      {
+        method:'DELETE',
+        credentials:'include'
+      }
+    );
+
+    const data = await res.json();
+
+    if(data.ok){
+
+      alert('✅ Registro eliminado');
+
+      cerrarModal();
+
+      cargarRegistros();
+
+    }else{
+
+      alert('❌ Error al eliminar');
+
+    }
+
+  }catch(err){
+
+    console.error(err);
+
+    alert('❌ Error');
+
+  }
+
+}
+
+async function eliminarRegistroDirecto(id){
+
+  if(!confirm('¿Eliminar este registro?')) return;
+
+  try{
+
+    const res = await fetch(
+      `/api/huespedes/${id}`,
+      {
+        method:'DELETE',
+        credentials:'include'
+      }
+    );
+
+    const data = await res.json();
+
+    if(data.ok){
+
+      alert('✅ Registro eliminado');
+
+      cargarRegistros();
+
+    }else{
+
+      alert('❌ Error');
+
+    }
+
+  }catch(err){
+
+    console.error(err);
+
+    alert('❌ Error');
+
+  }
+
+}
+
+window.addEventListener('click',(e)=>{
+
+  const modal =
+  document.getElementById('modalEditar');
+
+  if(e.target === modal){
+
+    cerrarModal();
+
+  }
+
+});
+
+cargarRegistros();
+
+</script>
+
+</body>
+</html>

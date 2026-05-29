@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Registro de Residuos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --green: #58cc02;
+      --green-dark: #46a302;
+      --green-light: #f1ffe9;
+      --green-border: #d4f0a0;
+      --bg: #f7fef0;
+      --white: #ffffff;
+      --text: #2d3748;
+      --subtext: #718096;
+      --shadow: 0 8px 28px rgba(88,204,2,0.12);
+      --red: #ff4b4b;
+      --blue: #1cb0f6;
+      --radius: 16px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      padding: 24px 20px 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      overflow-x: hidden;
+      color: var(--text);
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(88,204,2,0.09) 0%, transparent 70%);
+      top: -150px; left: -150px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .header {
+      width: 100%;
+      max-width: 1200px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 32px;
+      position: relative;
+      z-index: 1;
+      animation: fadeDown .5s cubic-bezier(.22,1,.36,1) both;
+    }
+
+    @keyframes fadeDown {
+      from { transform: translateY(-16px); opacity: 0; }
+      to   { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes fadeUp {
+      from { transform: translateY(16px); opacity: 0; }
+      to   { transform: translateY(0); opacity: 1; }
+    }
+
+    .logo {
+      max-height: 52px;
+      border-radius: 10px;
+      object-fit: contain;
+      cursor: pointer;
+    }
+
+    .header-btns { display: flex; gap: 10px; align-items: center; }
+
+    .boton-inicio {
+      display: flex; align-items: center; gap: 6px;
+      padding: 10px 16px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 14px; font-weight: 800;
+      background: var(--green-light);
+      color: var(--green-dark);
+      border: 2.5px solid var(--green-border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background .2s, transform .15s;
+    }
+    .boton-inicio:hover { background: #d4f0a0; transform: translateY(-1px); }
+
+    .logout-btn {
+      display: flex; align-items: center; gap: 6px;
+      padding: 10px 16px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 14px; font-weight: 800;
+      background: white;
+      color: var(--red);
+      border: 2.5px solid #ffd4d4;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background .2s, transform .15s, box-shadow .2s;
+      box-shadow: 0 3px 12px rgba(255,75,75,0.10);
+    }
+    .logout-btn:hover { background: #fff0f0; transform: translateY(-1px); }
+
+    .section-title {
+      width: 100%;
+      max-width: 1200px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+      position: relative;
+      z-index: 1;
+      animation: fadeUp .5s .1s both;
+    }
+
+    .section-title h2 {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .search-input {
+      padding: 10px 16px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      border: 2.5px solid var(--green-border);
+      border-radius: 12px;
+      background: var(--white);
+      color: var(--text);
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+      min-width: 220px;
+    }
+    .search-input:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(88,204,2,0.12);
+    }
+    .search-input::placeholder { color: #b0bec5; font-weight: 600; }
+
+    .btn-action {
+      padding: 10px 16px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 13px; font-weight: 800;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      transition: transform .15s, filter .2s;
+      white-space: nowrap;
+    }
+    .btn-action:hover { transform: translateY(-1px); filter: brightness(0.95); }
+    .btn-action:active { transform: scale(0.97); }
+
+    .btn-csv { background: #e0f2fe; color: #0369a1; border: 2px solid #bae6fd; }
+
+    .orden-selector {
+      padding: 10px 16px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 12px;
+      border: 2.5px solid var(--green-border);
+      background: var(--white);
+      color: var(--text);
+      cursor: pointer;
+      outline: none;
+    }
+    .orden-selector:focus { border-color: var(--green); }
+
+    .table-wrapper {
+      width: 100%;
+      max-width: 1200px;
+      background: var(--white);
+      border-radius: 20px;
+      border: 2px solid var(--green-border);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      margin-bottom: 36px;
+      position: relative;
+      z-index: 1;
+      animation: fadeUp .5s .15s both;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .table-scroll::-webkit-scrollbar { height: 6px; }
+    .table-scroll::-webkit-scrollbar-track { background: var(--green-light); border-radius: 10px; }
+    .table-scroll::-webkit-scrollbar-thumb { background: var(--green-border); border-radius: 10px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    thead {
+      background: linear-gradient(135deg, var(--green), #78d500);
+    }
+
+    thead th {
+      padding: 14px 16px;
+      text-align: left;
+      font-weight: 800;
+      color: white;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid #f0f8e8;
+      transition: background .15s;
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--green-light); }
+
+    tbody td {
+      padding: 10px 16px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+
+    tbody td button {
+      padding: 6px 12px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      margin-right: 4px;
+    }
+
+    .btn-editar { background: var(--green); color: white; }
+    .btn-eliminar { background: var(--red); color: white; }
+
+    .contador {
+      margin-top: 16px;
+      text-align: right;
+      font-size: 13px;
+      color: var(--subtext);
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.35);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+    .modal.active { display: flex !important; }
+
+    .modal-contenido {
+      background: var(--white);
+      border-radius: 24px;
+      padding: 32px 28px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.18);
+      border: 2px solid var(--green-border);
+      animation: popIn .25s cubic-bezier(.22,1,.36,1);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.92); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-contenido h2 {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--text);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-contenido label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--subtext);
+      margin: 12px 0 5px;
+    }
+
+    .modal-contenido input,
+    .modal-contenido select {
+      width: 100%;
+      padding: 11px 14px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      border: 2.5px solid #e8edf2;
+      border-radius: 12px;
+      color: var(--text);
+      background: #fafffe;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .modal-contenido input:focus,
+    .modal-contenido select:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(88,204,2,0.12);
+    }
+
+    .modal-btns {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .modal-btns button {
+      flex: 1;
+      padding: 13px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      transition: transform .15s, filter .2s;
+    }
+    .modal-btns button:first-child { background: var(--green); color: white; }
+    .modal-btns button:last-child  { background: #f0f4f8; color: var(--subtext); }
+    .modal-btns button:hover { transform: translateY(-1px); filter: brightness(0.96); }
+
+    .footer {
+      width: 100%;
+      max-width: 1200px;
+      text-align: center;
+      margin-top: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    #mensaje-carga-csv {
+      display: none;
+      position: fixed;
+      top: 20px; right: 20px;
+      background: var(--green);
+      color: white;
+      padding: 12px 22px;
+      border-radius: 12px;
+      z-index: 1000;
+      font-weight: 800;
+      font-size: 14px;
+      box-shadow: 0 6px 20px rgba(88,204,2,0.30);
+      animation: fadeDown .3s ease;
+    }
+
+    @media (max-width: 640px) {
+      .section-title { flex-direction: column; align-items: flex-start; }
+      .search-input { min-width: 100%; }
+      .section-controls { width: 100%; }
+      .orden-selector { flex: 1; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="header">
+    <img src="images/logo.jpg" alt="Logo" class="logo" id="logo-inicio"
+      onerror="this.style.display='none'" />
+    <div class="header-btns">
+      <button class="boton-inicio" id="btn-inicio-header">🏠 Inicio</button>
+      <button class="logout-btn" id="btn-logout">🚪 Cerrar sesión</button>
+    </div>
+  </div>
+
+  <div class="section-title" style="animation-delay:.1s">
+    <h2>♻️ Residuos Registrados</h2>
+    <div class="section-controls">
+      <input type="text" id="search-residuos" class="search-input" placeholder="🔍 Buscar residuo..." autocomplete="off" />
+      
+      <!-- Filtro por año -->
+      <select id="filtro-anio-residuos" class="orden-selector">
+        <option value="todos">📅 Todos los años</option>
+        <option value="2026">📅 2026</option>
+        <option value="2025">📅 2025</option>
+        <option value="2024">📅 2024</option>
+      </select>
+      
+      <select id="ordenar-residuos" class="orden-selector">
+        <option value="id_asc">🔼 ID ascendente (1 → último)</option>
+        <option value="id_desc">🔽 ID descendente (último → 1)</option>
+        <option value="fecha_asc">📅 Fecha antigua → reciente</option>
+        <option value="fecha_desc">📅 Fecha reciente → antigua</option>
+        <option value="nombre_asc">📝 Nombre A → Z</option>
+        <option value="nombre_desc">📝 Nombre Z → A</option>
+        <option value="peso_asc">⚖️ Peso menor → mayor</option>
+        <option value="peso_desc">⚖️ Peso mayor → menor</option>
+      </select>
+      
+      <button id="btn-download-csv-residuos" class="btn-action btn-csv">⬇️ CSV Residuos</button>
+    </div>
+  </div>
+
+  <div class="table-wrapper" style="animation-delay:.15s">
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Departamento</th>
+            <th>Área</th>
+            <th>Tipo</th>
+            <th>Peso (kg)</th>
+            <th>Fecha Registro</th>
+            <th>Funciones</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-residuos">
+          <tr><td colspan="8" style="text-align:center">Cargando...</td></tr>
+        </tbody>
+       </table>
+    </div>
+  </div>
+
+  <div class="contador" id="contador-registros">
+    📊 Mostrando 0 registros
+  </div>
+
+  <div id="modal-editar-residuo" class="modal">
+    <div class="modal-contenido">
+      <h2>✏️ Editar Residuo</h2>
+      <form id="form-editar-residuo">
+        <input type="hidden" id="editar-residuo-id" />
+        <label>Nombre</label>
+        <input type="text" id="editar-residuo-nombre" placeholder="Nombre del colaborador" required />
+        <label>Departamento</label>
+        <select id="editar-residuo-departamento" required>
+          <option value="Steward">🍽️ Steward</option>
+          <option value="Áreas Públicas">🏛️ Áreas Públicas</option>
+          <option value="Ama de llaves">🗝️ Ama de llaves</option>
+          <option value="Lavandería">🧺 Lavandería</option>
+        </select>
+        <label>Área de generación</label>
+        <select id="editar-residuo-area" required>
+          <option value="Cocina central">🍳 Cocina central</option>
+          <option value="Comedor">🍽️ Comedor</option>
+          <option value="Room service">🛎️ Room service</option>
+          <option value="Baños">🚻 Baños</option>
+          <option value="Lobby">🏨 Lobby</option>
+          <option value="Buffet">🥗 Buffet</option>
+          <option value="Xcellerate">⚡ Xcellerate</option>
+          <option value="Cocinas frías">🧊 Cocinas frías</option>
+          <option value="Cocina Fishnets">🐟 Cocina Fishnets</option>
+          <option value="Pastelería">🍰 Pastelería</option>
+          <option value="Cocina Coquette">🥂 Cocina Coquette</option>
+          <option value="Cocina Silk city">🌸 Cocina Silk city</option>
+          <option value="Oficinas">💼 Oficinas</option>
+          <option value="Cocina Spumante">🍾 Cocina Spumante</option>
+          <option value="Salones">🎉 Salones</option>
+          <option value="Cocina Spoon">🥄 Cocina Spoon</option>
+        </select>
+        <label>Tipo de residuo</label>
+        <select id="editar-residuo-tipo" required>
+          <option value="organicos">🌱 Orgánicos</option>
+          <option value="inorganicos">🗑️ Inorgánicos</option>
+          <option value="reciclables">♻️ Reciclables</option>
+          <option value="peligrosos">⚠️ Peligrosos</option>
+        </select>
+        <label>Peso (kg)</label>
+        <input type="number" id="editar-residuo-peso" step="0.1" min="0.1" required />
+        <div class="modal-btns">
+          <button type="submit">💾 Guardar Cambios</button>
+          <button type="button" id="btn-cerrar-modal-residuo">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <button class="boton-inicio" id="btn-inicio-footer" style="margin: 0 auto;">🏠 Ir al Inicio</button>
+  </footer>
+  <div id="mensaje-carga-csv"></div>
+
+  <script>
+    let residuosActuales = [];
+
+    function irAlInicio() {
+      const rol = localStorage.getItem('rol_usuario');
+      window.location.href = rol === 'Colaborador' ? '/colaborador.html' : '/index.html';
+    }
+
+    document.getElementById('btn-inicio-header').addEventListener('click', irAlInicio);
+    document.getElementById('btn-inicio-footer').addEventListener('click', irAlInicio);
+    document.getElementById('logo-inicio').addEventListener('click', irAlInicio);
+
+    document.getElementById('btn-logout').addEventListener('click', async () => {
+      try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }); } catch {}
+      localStorage.clear();
+      window.location.href = '/login.html';
+    });
+
+    function parseFecha(fechaStr) {
+      if (!fechaStr) return new Date(0);
+      if (fechaStr instanceof Date) return fechaStr;
+      
+      if (typeof fechaStr === 'string' && fechaStr.includes('/')) {
+        const partes = fechaStr.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})\s?(\d{1,2})?:?(\d{2})?:?(\d{2})?/);
+        if (partes) {
+          return new Date(
+            parseInt(partes[3]),          // año
+            parseInt(partes[2]) - 1,       // mes
+            parseInt(partes[1]),           // día
+            parseInt(partes[4] || 0),      // hora
+            parseInt(partes[5] || 0),      // minuto
+            parseInt(partes[6] || 0)       // segundo
+          );
+        }
+      }
+      const fecha = new Date(fechaStr);
+      return isNaN(fecha.getTime()) ? new Date(0) : fecha;
+    }
+
+    function ordenarResiduos(registros, criterio) {
+      const copia = [...registros];
+      
+      switch(criterio) {
+        case 'id_asc':
+          return copia.sort((a, b) => (a.id_residuo || a.id) - (b.id_residuo || b.id));
+        case 'id_desc':
+          return copia.sort((a, b) => (b.id_residuo || b.id) - (a.id_residuo || a.id));
+        case 'fecha_asc':
+          return copia.sort((a, b) => parseFecha(a.fecha_registro) - parseFecha(b.fecha_registro));
+        case 'fecha_desc':
+          return copia.sort((a, b) => parseFecha(b.fecha_registro) - parseFecha(a.fecha_registro));
+        case 'nombre_asc':
+          return copia.sort((a, b) => (a.nombre || '').localeCompare(b.nombre || ''));
+        case 'nombre_desc':
+          return copia.sort((a, b) => (b.nombre || '').localeCompare(a.nombre || ''));
+        case 'peso_asc':
+          return copia.sort((a, b) => parseFloat(a.peso_kg) - parseFloat(b.peso_kg));
+        case 'peso_desc':
+          return copia.sort((a, b) => parseFloat(b.peso_kg) - parseFloat(a.peso_kg));
+        default:
+          return copia;
+      }
+    }
+
+    function extraerAnio(fechaStr) {
+      if (!fechaStr) return null;
+      if (fechaStr.includes('/')) {
+        const partes = fechaStr.split('/');
+        if (partes.length >= 3) {
+          return parseInt(partes[2].split(' ')[0]);
+        }
+      }
+      return new Date(fechaStr).getFullYear();
+    }
+
+    async function cargarResiduos() {
+      const searchTerm = document.getElementById('search-residuos').value.toLowerCase();
+      const filtroAnio = document.getElementById('filtro-anio-residuos').value;
+      const ordenCriterio = document.getElementById('ordenar-residuos').value;
+      
+      try {
+        const res = await fetch('/api/residuos', { credentials: 'include' });
+        const data = await res.json();
+        
+        let registros = [];
+        if (data.ok && data.residuos) {
+          registros = data.residuos;
+        } else if (Array.isArray(data)) {
+          registros = data;
+        } else if (data.datos && Array.isArray(data.datos)) {
+          registros = data.datos;
+        } else {
+          registros = [];
+        }
+        
+        // Filtro por año
+        if (filtroAnio !== 'todos') {
+          registros = registros.filter(r => extraerAnio(r.fecha_registro) === parseInt(filtroAnio));
+        }
+        
+        // Filtro por búsqueda
+        if (searchTerm) {
+          registros = registros.filter(r => 
+            (r.nombre || '').toLowerCase().includes(searchTerm) ||
+            (r.departamento || '').toLowerCase().includes(searchTerm) ||
+            (r.area || '').toLowerCase().includes(searchTerm) ||
+            (r.tipo_residuo || '').toLowerCase().includes(searchTerm)
+          );
+        }
+        
+        registros = ordenarResiduos(registros, ordenCriterio);
+        residuosActuales = registros;
+        mostrarTabla(registros);
+        
+        // Actualizar contador
+        const contador = document.getElementById('contador-registros');
+        if (contador) {
+          const textoAnio = filtroAnio === 'todos' ? 'todos los años' : `año ${filtroAnio}`;
+          contador.textContent = `📊 Mostrando ${registros.length} registro${registros.length !== 1 ? 's' : ''} de ${textoAnio}`;
+        }
+        
+      } catch (err) {
+        console.error('Error al cargar residuos:', err);
+        document.getElementById('tabla-residuos').innerHTML = '<tr><td colspan="8">Error al cargar datos: ' + err.message + '</td></tr>';
+      }
+    }
+
+    function mostrarTabla(registros) {
+      const tbody = document.getElementById('tabla-residuos');
+      
+      if (!registros || registros.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center">📭 No hay registros</td></tr>';
+        return;
+      }
+      
+      const tiposMap = {
+        'organicos': '🌱 Orgánicos',
+        'inorganicos': '🗑️ Inorgánicos',
+        'reciclables': '♻️ Reciclables',
+        'peligrosos': '⚠️ Peligrosos'
+      };
+      
+      tbody.innerHTML = registros.map(r => {
+        const id = r.id_residuo || r.id;
+        
+        let fechaFormateada = '—';
+        if (r.fecha_registro) {
+          try {
+            const fecha = parseFecha(r.fecha_registro);
+            if (!isNaN(fecha.getTime())) {
+              fechaFormateada = fecha.toLocaleString('es-MX', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+              });
+            } else {
+              fechaFormateada = r.fecha_registro;
+            }
+          } catch (e) {
+            fechaFormateada = r.fecha_registro;
+          }
+        }
+        
+        const nombreMostrar = (r.nombre && r.nombre.trim() !== '') ? escapeHtml(r.nombre) : '—';
+        
+        return `
+          <tr data-id="${id}">
+            <td>${id}</td>
+            <td>${nombreMostrar}</td>
+            <td>${escapeHtml(r.departamento) || '—'}</td>
+            <td>${escapeHtml(r.area) || '—'}</td>
+            <td>${tiposMap[r.tipo_residuo] || r.tipo_residuo || '—'}</td>
+            <td>${parseFloat(r.peso_kg).toLocaleString('es-MX', {minimumFractionDigits:2})} kg</td>
+            <td>${fechaFormateada}</td>
+            <td>
+              <button class="btn-editar" onclick="abrirModalEditar(${id})">✏️ Editar</button>
+              <button class="btn-eliminar" onclick="eliminarResiduo(${id})">🗑️ Eliminar</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    async function abrirModalEditar(id) {
+      try {
+        const res = await fetch(`/api/residuos/${id}`, { credentials: 'include' });
+        const data = await res.json();
+        const residuo = data.residuo || data;
+        
+        if (residuo && (residuo.id_residuo || residuo.id)) {
+          document.getElementById('editar-residuo-id').value = residuo.id_residuo || residuo.id;
+          document.getElementById('editar-residuo-nombre').value = residuo.nombre || '';
+          document.getElementById('editar-residuo-departamento').value = residuo.departamento || 'Steward';
+          document.getElementById('editar-residuo-area').value = residuo.area || 'Cocina central';
+          document.getElementById('editar-residuo-tipo').value = residuo.tipo_residuo || 'organicos';
+          document.getElementById('editar-residuo-peso').value = residuo.peso_kg || '';
+          
+          const modal = document.getElementById('modal-editar-residuo');
+          modal.classList.add('active');
+          modal.style.display = 'flex';
+        } else {
+          alert('Error: No se pudo cargar el residuo');
+        }
+      } catch (err) {
+        console.error('Error al cargar residuo:', err);
+        alert('Error al cargar los datos del residuo');
+      }
+    }
+
+    function cerrarModalEditar() {
+      const modal = document.getElementById('modal-editar-residuo');
+      modal.classList.remove('active');
+      modal.style.display = 'none';
+    }
+
+    document.getElementById('form-editar-residuo').addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const payload = {
+    id: parseInt(document.getElementById('editar-residuo-id').value),
+    nombre: document.getElementById('editar-residuo-nombre').value,
+    departamento: document.getElementById('editar-residuo-departamento').value,
+    area: document.getElementById('editar-residuo-area').value,
+    tipo_residuo: document.getElementById('editar-residuo-tipo').value,
+    peso_kg: parseFloat(document.getElementById('editar-residuo-peso').value)
+  };
+
+  try {
+
+    const res = await fetch(`/api/residuos/${payload.id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      credentials: 'include',
+      body: JSON.stringify(payload)
+    });
+
+    const data = await res.json();
+
+    if (res.ok) {
+
+      alert('✅ Residuo actualizado correctamente');
+
+      cerrarModalEditar();
+
+      await cargarResiduos();
+
+    } else {
+
+      alert('❌ Error: ' + (data.mensaje || 'Error desconocido'));
+
+    }
+
+  } catch (err) {
+
+    console.error('Error al guardar:', err);
+
+    alert('❌ Error al guardar los cambios');
+
+  }
+});
+
+document.getElementById('btn-cerrar-modal-residuo').addEventListener('click', cerrarModalEditar);
+
+window.addEventListener('click', (event) => {
+  const modal = document.getElementById('modal-editar-residuo');
+
+  if (event.target === modal) {
+    cerrarModalEditar();
+  }
+});
+
+    async function eliminarResiduo(id) {
+      if (!confirm('¿Estás seguro de eliminar este registro?')) return;
+      
+      try {
+        const res = await fetch(`/api/residuos/${id}`, { method: 'DELETE', credentials: 'include' });
+        const data = await res.json();
+        
+        if (data.ok) {
+          alert('✅ Residuo eliminado correctamente');
+          cargarResiduos();
+        } else {
+          alert('❌ Error: ' + (data.mensaje || 'Error desconocido'));
+        }
+      } catch (err) {
+        console.error('Error al eliminar:', err);
+        alert('Error al eliminar el residuo');
+      }
+    }
+
+    document.getElementById('search-residuos').addEventListener('input', () => cargarResiduos());
+    document.getElementById('filtro-anio-residuos').addEventListener('change', () => cargarResiduos());
+    document.getElementById('ordenar-residuos').addEventListener('change', () => cargarResiduos());
+
+    document.getElementById('btn-download-csv-residuos').addEventListener('click', () => {
+      if (!residuosActuales.length) {
+        alert('No hay datos para exportar');
+        return;
+      }
+      
+      const headers = ['ID', 'Nombre', 'Departamento', 'Área', 'Tipo', 'Peso (kg)', 'Fecha Registro'];
+      const rows = residuosActuales.map(r => [
+        r.id_residuo || r.id,
+        r.nombre || '',
+        r.departamento || '',
+        r.area || '',
+        r.tipo_residuo || '',
+        r.peso_kg || 0,
+        r.fecha_registro || ''
+      ]);
+      
+      const csvContent = [headers, ...rows].map(row => row.join(',')).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      link.href = url;
+      link.setAttribute('download', 'residuos.csv');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      
+      const msg = document.getElementById('mensaje-carga-csv');
+      msg.textContent = '✅ CSV exportado correctamente';
+      msg.style.display = 'block';
+      setTimeout(() => { msg.style.display = 'none'; }, 3000);
+    });
+
+    cargarResiduos();
+  </script>
+</body>
+</html>

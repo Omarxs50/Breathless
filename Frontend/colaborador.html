@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Panel Colaborador</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --green: #58cc02;
+      --green-dark: #46a302;
+      --green-light: #f1ffe9;
+      --green-border: #d4f0a0;
+      --bg: #f7fef0;
+      --white: #ffffff;
+      --text: #2d3748;
+      --subtext: #718096;
+      --shadow: 0 8px 28px rgba(88,204,2,0.12);
+      --red: #ff4b4b;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      padding: 24px 20px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before, body::after {
+      content: '';
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::before {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(88,204,2,0.10) 0%, transparent 70%);
+      top: -150px; left: -150px;
+    }
+    body::after {
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(28,176,246,0.08) 0%, transparent 70%);
+      bottom: -100px; right: -100px;
+    }
+
+    /* TOPBAR */
+    .topbar {
+      width: 100%;
+      max-width: 860px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 36px;
+      position: relative;
+      z-index: 1;
+      animation: fadeDown .5s cubic-bezier(.22,1,.36,1) both;
+    }
+
+    @keyframes fadeDown {
+      from { transform: translateY(-16px); opacity: 0; }
+      to   { transform: translateY(0); opacity: 1; }
+    }
+
+    .logo {
+      max-height: 52px;
+      border-radius: 10px;
+      object-fit: contain;
+    }
+    .logo-fallback {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--green-dark);
+      letter-spacing: -0.5px;
+    }
+
+    .btn-cerrar-sesion {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 18px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      background: white;
+      color: var(--red);
+      border: 2.5px solid #ffd4d4;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background .2s, transform .15s, box-shadow .2s;
+      box-shadow: 0 3px 12px rgba(255,75,75,0.10);
+    }
+    .btn-cerrar-sesion:hover {
+      background: #fff0f0;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(255,75,75,0.18);
+    }
+    .btn-cerrar-sesion:active { transform: scale(0.97); }
+
+    /* WELCOME */
+    .welcome-area {
+      text-align: center;
+      margin-bottom: 32px;
+      position: relative;
+      z-index: 1;
+      animation: fadeUp .5s .1s cubic-bezier(.22,1,.36,1) both;
+    }
+
+    @keyframes fadeUp {
+      from { transform: translateY(18px); opacity: 0; }
+      to   { transform: translateY(0); opacity: 1; }
+    }
+
+    .avatar {
+      width: 68px; height: 68px;
+      background: linear-gradient(135deg, var(--green), #a3e635);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 30px;
+      margin: 0 auto 14px;
+      box-shadow: 0 6px 22px rgba(88,204,2,0.28);
+    }
+
+    .welcome-area h1 {
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--text);
+    }
+    .welcome-area p {
+      font-size: 14px;
+      color: var(--subtext);
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    /* NAV CARDS */
+    .nav-cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      width: 100%;
+      max-width: 860px;
+      margin-bottom: 28px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .nav-card {
+      background: var(--white);
+      border: 2.5px solid var(--green-border);
+      border-radius: 20px;
+      padding: 32px 18px 26px;
+      text-align: center;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 16px;
+      transition: border-color .2s, background .2s, transform .18s, box-shadow .2s;
+      box-shadow: 0 4px 16px rgba(88,204,2,0.08);
+      animation: fadeUp .5s both;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .nav-card:nth-child(1) { animation-delay: .15s; }
+    .nav-card:nth-child(2) { animation-delay: .22s; }
+
+    .nav-card:hover {
+      border-color: var(--green);
+      background: var(--green-light);
+      transform: translateY(-4px);
+      box-shadow: 0 10px 28px rgba(88,204,2,0.18);
+    }
+    .nav-card:active { transform: scale(0.97); }
+
+    .nav-card .nav-icon { font-size: 42px; display: block; line-height: 1; }
+
+    /* INFO BANNER */
+    .info-banner {
+      width: 100%;
+      max-width: 860px;
+      background: var(--white);
+      border: 2px solid var(--green-border);
+      border-radius: 20px;
+      padding: 22px 28px;
+      box-shadow: var(--shadow);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.6;
+      position: relative;
+      z-index: 1;
+      animation: fadeUp .5s .3s cubic-bezier(.22,1,.36,1) both;
+      display: flex;
+      gap: 18px;
+      align-items: flex-start;
+    }
+
+    .banner-icon { font-size: 36px; flex-shrink: 0; margin-top: 2px; }
+    .banner-msg  { font-weight: 700; color: var(--text); }
+    .banner-tip  { font-size: 13px; color: var(--subtext); font-weight: 600; margin-top: 5px; }
+    .banner-moti { margin-top: 8px; font-weight: 800; color: var(--green-dark); font-size: 15px; }
+
+    /* Pantalla de carga mientras verifica sesión */
+    #authOverlay {
+      position: fixed; inset: 0;
+      background: var(--bg);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 9999;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .auth-spinner {
+      width: 44px; height: 44px;
+      border: 4px solid var(--green-border);
+      border-top-color: var(--green);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+    .auth-text { font-size: 14px; font-weight: 700; color: var(--subtext); }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 640px) {
+      .nav-cards { grid-template-columns: 1fr; }
+      .topbar { flex-wrap: wrap; gap: 12px; }
+      .welcome-area h1 { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Overlay de verificación -->
+  <div id="authOverlay">
+    <div class="auth-spinner"></div>
+    <div class="auth-text">Verificando sesión…</div>
+  </div>
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <img
+      src="images/logo.jpg"
+      alt="Logo"
+      class="logo"
+      onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='block';"
+    />
+    <span class="logo-fallback" id="logoFallback" style="display:none;">🏨 Breathless Cancun Soul Resort and Spa</span>
+    <button class="btn-cerrar-sesion" id="cerrarSesion">🚪 Cerrar sesión</button>
+  </div>
+
+  <!-- Welcome -->
+  <div class="welcome-area">
+    <div class="avatar">👷</div>
+    <h1 id="welcomeName">¡Hola! 👋</h1>
+    <p>¿Qué vas a hacer hoy?</p>
+  </div>
+
+  <!-- Nav Cards -->
+  <div class="nav-cards">
+    <a href="registro-residuos.html" class="nav-card">
+      <span class="nav-icon">📝</span>
+      Registro de Residuos
+    </a>
+  </div>
+
+  <!-- Info Banner -->
+  <div class="info-banner">
+    <div class="banner-icon" id="bannerIcon">🌱</div>
+    <div class="banner-body">
+      <div class="banner-msg"  id="bannerMsg"></div>
+      <div class="banner-tip"  id="bannerTip"></div>
+      <div class="banner-moti" id="bannerMoti"></div>
+    </div>
+  </div>
+
+  <script>
+    // ── Verificar sesión y rol ───────────────────────────────────────────
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const r = await fetch('/api/auth/verificar', {
+          method: 'GET',
+          credentials: 'include'
+        });
+
+        if (r.status === 401) { window.location.href = '/login.html'; return; }
+        if (!r.ok) throw new Error();
+
+        const data = await r.json();
+        const rol  = data.usuario?.rol || localStorage.getItem('rol_usuario');
+
+        // Si es Maestro, redirigir a su panel
+        if (rol === 'Maestro') { window.location.href = '/index.html'; return; }
+
+        // Si el rol no es Colaborador (ni Maestro), mandarlo al login
+        if (rol && rol !== 'Colaborador') { window.location.href = '/login.html'; return; }
+
+      } catch {
+        window.location.href = '/login.html';
+        return;
+      }
+
+      // ── Sesión válida: mostrar contenido ────────────────────────────
+      document.getElementById('authOverlay').style.display = 'none';
+
+      const nombre = localStorage.getItem('nombre') || 'Colaborador';
+      document.getElementById('welcomeName').textContent = `¡Hola, ${nombre}! 👋`;
+
+      // Banner dinámico
+      const hour = new Date().getHours();
+      document.getElementById('bannerMsg').textContent = 'Recuerda registrar todos los residuos al final de tu turno.';
+      document.getElementById('bannerTip').textContent = '💡 Tip: Mantén tus registros actualizados para un control óptimo.';
+
+      if (hour < 12) {
+        document.getElementById('bannerIcon').textContent  = '☀️';
+        document.getElementById('bannerMoti').textContent  = '¡Que sea un día productivo! Cada registro cuenta.';
+      } else if (hour < 18) {
+        document.getElementById('bannerIcon').textContent  = '⚡';
+        document.getElementById('bannerMoti').textContent  = 'Sigue con el buen trabajo, el esfuerzo de hoy da resultados mañana.';
+      } else {
+        document.getElementById('bannerIcon').textContent  = '🌙';
+        document.getElementById('bannerMoti').textContent  = 'Buen trabajo hoy. Recuerda descansar bien para mañana.';
+      }
+    });
+
+    // ── Cerrar sesión ────────────────────────────────────────────────────
+    document.getElementById('cerrarSesion').addEventListener('click', async () => {
+      try {
+        await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+      } catch {}
+      localStorage.clear();
+      window.location.href = '/login.html';
+    });
+  </script>
+</body>
+</html>

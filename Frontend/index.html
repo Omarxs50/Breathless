@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Panel Principal — Maestro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --green: #58cc02;
+      --green-dark: #46a302;
+      --green-light: #f1ffe9;
+      --green-border: #d4f0a0;
+      --bg: #f7fef0;
+      --white: #ffffff;
+      --text: #2d3748;
+      --subtext: #718096;
+      --shadow: 0 8px 28px rgba(88,204,2,0.12);
+      --red: #ff4b4b;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      padding: 24px 20px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before, body::after {
+      content: '';
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::before {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(88,204,2,0.10) 0%, transparent 70%);
+      top: -150px; left: -150px;
+    }
+    body::after {
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(28,176,246,0.08) 0%, transparent 70%);
+      bottom: -100px; right: -100px;
+    }
+
+    .topbar {
+      width: 100%;
+      max-width: 860px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 36px;
+      position: relative;
+      z-index: 1000;
+      animation: fadeDown .5s cubic-bezier(.22,1,.36,1) both;
+    }
+
+    @keyframes fadeDown {
+      from { transform: translateY(-16px); opacity: 0; }
+      to   { transform: translateY(0);     opacity: 1; }
+    }
+
+    .logo { max-height: 52px; border-radius: 10px; object-fit: contain; }
+    .logo-fallback { font-size: 22px; font-weight: 900; color: var(--green-dark); letter-spacing: -0.5px; }
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+
+    /* ── Bell ─────────────────────────────────────────────────────── */
+    .bell-wrapper { position: relative; }
+
+    .btn-bell {
+      width: 46px; height: 46px;
+      border-radius: 14px;
+      border: 2.5px solid var(--green-border);
+      background: var(--white);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      cursor: pointer;
+      transition: background .2s, border-color .2s, transform .15s, box-shadow .2s;
+      box-shadow: 0 3px 12px rgba(88,204,2,0.10);
+      outline: none;
+      position: relative;
+    }
+    .btn-bell:hover {
+      background: var(--green-light);
+      border-color: var(--green);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(88,204,2,0.18);
+    }
+    .btn-bell:active { transform: scale(0.96); }
+
+    .bell-badge {
+      position: absolute;
+      top: -7px; right: -7px;
+      min-width: 20px; height: 20px; padding: 0 4px;
+      background: var(--red); color: #fff;
+      font-size: 11px; font-weight: 900;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      border: 2px solid var(--bg);
+      animation: popIn .3s cubic-bezier(.34,1.56,.64,1) both;
+      pointer-events: none;
+    }
+    .bell-badge.hidden { display: none; }
+
+    @keyframes popIn {
+      from { transform: scale(0); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+    @keyframes bellShake {
+      0%,100% { transform: rotate(0deg); }
+      15%     { transform: rotate(14deg); }
+      30%     { transform: rotate(-10deg); }
+      45%     { transform: rotate(8deg); }
+      60%     { transform: rotate(-6deg); }
+      75%     { transform: rotate(4deg); }
+    }
+    .btn-bell.shake { animation: bellShake .6s ease; }
+
+    /* ── Dropdown notificaciones ─────────────────────────────────── */
+    .notif-dropdown {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      width: 350px;
+      background: var(--white);
+      border: 2px solid var(--green-border);
+      border-radius: 20px;
+      z-index: 9999;
+      overflow: hidden;
+      transform-origin: top right;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.15), 0 4px 16px rgba(88,204,2,0.12);
+      animation: dropOpen .22s cubic-bezier(.22,1,.36,1) both;
+    }
+    .notif-dropdown.closing {
+      animation: dropClose .18s cubic-bezier(.22,1,.36,1) both;
+    }
+    @keyframes dropOpen  { from { transform: scale(.88); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    @keyframes dropClose { from { transform: scale(1);   opacity: 1; } to { transform: scale(.88); opacity: 0; } }
+
+    .notif-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 18px 12px;
+      border-bottom: 1.5px solid var(--green-border);
+    }
+    .notif-header-title { font-size: 15px; font-weight: 900; color: var(--text); display: flex; align-items: center; gap: 7px; }
+    .btn-mark-read {
+      font-size: 12px; font-weight: 800; color: var(--green-dark);
+      background: none; border: none; cursor: pointer;
+      padding: 4px 8px; border-radius: 8px;
+      transition: background .2s;
+      font-family: 'Nunito', sans-serif;
+    }
+    .btn-mark-read:hover { background: var(--green-light); }
+
+    .notif-list {
+      max-height: 320px; overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--green-border) transparent;
+    }
+    .notif-list::-webkit-scrollbar { width: 4px; }
+    .notif-list::-webkit-scrollbar-thumb { background: var(--green-border); border-radius: 4px; }
+
+    .notif-item {
+      display: flex; gap: 12px; align-items: flex-start;
+      padding: 13px 18px;
+      border-bottom: 1px solid #f0f9e8;
+      transition: background .18s;
+      position: relative;
+      animation: fadeUp .3s cubic-bezier(.22,1,.36,1) both;
+    }
+    .notif-item:last-child { border-bottom: none; }
+    .notif-item:hover  { background: var(--green-light); }
+    .notif-item.unread { background: #f6fff0; }
+    .notif-item.unread::before {
+      content: '';
+      position: absolute; left: 6px; top: 50%;
+      transform: translateY(-50%);
+      width: 6px; height: 6px;
+      border-radius: 50%; background: var(--green);
+    }
+    .notif-icon    { font-size: 22px; flex-shrink: 0; margin-top: 1px; }
+    .notif-content { flex: 1; }
+    .notif-text    { font-size: 13px; font-weight: 700; color: var(--text); line-height: 1.45; }
+    .notif-meta    { font-size: 11px; color: var(--subtext); font-weight: 600; margin-top: 3px; display: flex; gap: 6px; flex-wrap: wrap; }
+    .notif-tag {
+      display: inline-block; padding: 1px 7px;
+      border-radius: 20px; font-size: 10px; font-weight: 800;
+      background: var(--green-light); color: var(--green-dark);
+    }
+
+    .notif-empty {
+      padding: 32px 18px; text-align: center;
+      color: var(--subtext); font-size: 13px; font-weight: 700;
+    }
+    .notif-empty-icon { font-size: 36px; margin-bottom: 8px; display: block; }
+
+    .notif-loading {
+      padding: 28px 18px; text-align: center;
+      color: var(--subtext); font-size: 13px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .spinner    { width: 28px; height: 28px; border: 3px solid var(--green-border); border-top-color: var(--green); border-radius: 50%; animation: spin .7s linear infinite; }
+    .spinner-sm { display: inline-block; width: 11px; height: 11px; border: 2px solid var(--green-border); border-top-color: var(--green); border-radius: 50%; animation: spin .7s linear infinite; vertical-align: middle; margin-right: 4px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .notif-footer { padding: 10px 18px 14px; border-top: 1.5px solid var(--green-border); }
+    .notif-refresh-info { font-size: 11px; color: var(--subtext); font-weight: 600; text-align: center; }
+    .notif-refresh-info strong { color: var(--green-dark); }
+    .btn-refresh-now { cursor: pointer; color: var(--green-dark); font-weight: 800; background: none; border: none; font-family: 'Nunito', sans-serif; font-size: 11px; }
+    .btn-refresh-now:hover { text-decoration: underline; }
+
+    /* ── Cerrar sesión ──────────────────────────────────────────────── */
+    .btn-cerrar-sesion {
+      display: flex; align-items: center; gap: 7px;
+      padding: 10px 18px;
+      font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 800;
+      background: white; color: var(--red);
+      border: 2.5px solid #ffd4d4; border-radius: 12px;
+      cursor: pointer;
+      transition: background .2s, transform .15s, box-shadow .2s;
+      box-shadow: 0 3px 12px rgba(255,75,75,0.10);
+    }
+    .btn-cerrar-sesion:hover { background: #fff0f0; transform: translateY(-1px); box-shadow: 0 6px 18px rgba(255,75,75,0.18); }
+    .btn-cerrar-sesion:active { transform: scale(0.97); }
+
+    /* ── Welcome ─────────────────────────────────────────────────────── */
+    .welcome-area { text-align: center; margin-bottom: 32px; position: relative; z-index: 1; animation: fadeUp .5s .1s cubic-bezier(.22,1,.36,1) both; }
+    @keyframes fadeUp { from { transform: translateY(18px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .avatar {
+      width: 68px; height: 68px;
+      background: linear-gradient(135deg, var(--green), #a3e635);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 30px; margin: 0 auto 14px;
+      box-shadow: 0 6px 22px rgba(88,204,2,0.28);
+    }
+    .welcome-area h1 { font-size: 26px; font-weight: 900; color: var(--text); }
+    .welcome-area p  { font-size: 14px; color: var(--subtext); font-weight: 600; margin-top: 4px; }
+
+    /* ── Nav Cards ─────────────────────────────────────────────────── */
+    .nav-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; width: 100%; max-width: 860px; margin-bottom: 28px; position: relative; z-index: 1; }
+    .nav-card {
+      background: var(--white); border: 2.5px solid var(--green-border); border-radius: 20px;
+      padding: 32px 18px 26px; text-align: center; text-decoration: none; color: var(--text);
+      font-weight: 800; font-size: 16px;
+      transition: border-color .2s, background .2s, transform .18s, box-shadow .2s;
+      box-shadow: 0 4px 16px rgba(88,204,2,0.08); animation: fadeUp .5s both;
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+    }
+    .nav-card:nth-child(1) { animation-delay: .15s; }
+    .nav-card:nth-child(2) { animation-delay: .22s; }
+    .nav-card:nth-child(3) { animation-delay: .29s; }
+    .nav-card:hover { border-color: var(--green); background: var(--green-light); transform: translateY(-4px); box-shadow: 0 10px 28px rgba(88,204,2,0.18); }
+    .nav-card:active { transform: scale(0.97); }
+    .nav-card .nav-icon { font-size: 42px; display: block; line-height: 1; }
+
+    /* ── Banner ─────────────────────────────────────────────────────── */
+    .info-banner {
+      width: 100%; max-width: 860px; background: var(--white); border: 2px solid var(--green-border);
+      border-radius: 20px; padding: 22px 28px; box-shadow: var(--shadow);
+      color: var(--text); font-size: 15px; line-height: 1.6;
+      position: relative; z-index: 1;
+      animation: fadeUp .5s .3s cubic-bezier(.22,1,.36,1) both;
+      display: flex; gap: 18px; align-items: flex-start;
+    }
+    .banner-icon { font-size: 36px; flex-shrink: 0; margin-top: 2px; }
+    .banner-msg  { font-weight: 700; color: var(--text); }
+    .banner-tip  { font-size: 13px; color: var(--subtext); font-weight: 600; margin-top: 5px; }
+    .banner-moti { margin-top: 8px; font-weight: 800; color: var(--green-dark); font-size: 15px; }
+
+    /* ── Auth overlay ────────────────────────────────────────────────── */
+    #authOverlay {
+      position: fixed; inset: 0;
+      background: var(--bg);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 9999; flex-direction: column; gap: 16px;
+    }
+    .auth-spinner { width: 44px; height: 44px; border: 4px solid var(--green-border); border-top-color: var(--green); border-radius: 50%; animation: spin .7s linear infinite; }
+    .auth-text { font-size: 14px; font-weight: 700; color: var(--subtext); }
+
+    @media (max-width: 640px) {
+      .nav-cards { grid-template-columns: 1fr; }
+      .topbar { flex-wrap: wrap; gap: 12px; }
+      .welcome-area h1 { font-size: 22px; }
+      .notif-dropdown { width: 300px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Overlay de verificación -->
+  <div id="authOverlay">
+    <div class="auth-spinner"></div>
+    <div class="auth-text">Verificando sesión…</div>
+  </div>
+
+  <div class="topbar">
+    <img
+      src="images/logo.jpg"
+      alt="Logo" class="logo"
+      onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='block';"
+    />
+    <span class="logo-fallback" id="logoFallback" style="display:none;">🏨 Breathless Cancun Soul Resort and Spa</span>
+    <div class="topbar-right">
+      <div class="bell-wrapper">
+        <button class="btn-bell" id="btnBell" title="Registros de residuos">🔔
+          <span class="bell-badge hidden" id="bellBadge">0</span>
+        </button>
+      </div>
+      <button class="btn-cerrar-sesion" id="cerrarSesion">🚪 Cerrar sesión</button>
+    </div>
+  </div>
+
+  <div class="welcome-area">
+    <div class="avatar">🛡️</div>
+    <h1 id="welcomeName">¡Hola! 👋</h1>
+    <p>Panel de Control — Maestro</p>
+  </div>
+
+  <div class="nav-cards">
+    <a href="productos.html" class="nav-card">
+      <span class="nav-icon">📦</span>
+      Registro
+    </a>
+    <a href="Reportes-residuos.html" class="nav-card">
+      <span class="nav-icon">📊</span>
+      Reportes de Residuos
+    </a>
+    <a href="usuarios.html" class="nav-card">
+      <span class="nav-icon">👤</span>
+      Usuarios
+    </a>
+    <a href="huespedes.html" class="nav-card">
+      <span class="nav-icon">👨🏻‍👩🏻‍👦🏻‍👦🏻</span>
+      Huéspedes
+    </a>
+    <a href="listado_huespedes.html" class="nav-card">
+      <span class="nav-icon">📝</span>
+      Listado de Huéspedes
+    </a>
+  </div>
+
+  <div class="info-banner">
+    <div class="banner-icon" id="bannerIcon">🌱</div>
+    <div>
+      <div class="banner-msg"  id="bannerMsg"></div>
+      <div class="banner-tip"  id="bannerTip"></div>
+      <div class="banner-moti" id="bannerMoti"></div>
+    </div>
+  </div>
+
+  <script>
+    // ════════════════════════════════════════════════════════════════════
+    //  VERIFICACIÓN DE SESIÓN Y ROL
+    // ════════════════════════════════════════════════════════════════════
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const r = await fetch('/api/auth/verificar', {
+          method: 'GET',
+          credentials: 'include'
+        });
+
+        if (r.status === 401) { window.location.href = '/login.html'; return; }
+        if (!r.ok) throw new Error();
+
+        const data = await r.json();
+        const rol  = data.usuario?.rol || localStorage.getItem('rol_usuario');
+
+        // Si es Colaborador, redirigir a su panel
+        if (rol === 'Colaborador') { window.location.href = '/colaborador.html'; return; }
+
+        // Si el rol no es Maestro, mandarlo al login
+        if (rol && rol !== 'Maestro') { window.location.href = '/login.html'; return; }
+
+      } catch {
+        window.location.href = '/login.html';
+        return;
+      }
+
+      // ── Sesión válida: mostrar contenido ──────────────────────────
+      document.getElementById('authOverlay').style.display = 'none';
+
+      const nombre = localStorage.getItem('nombre') || 'Maestro';
+      document.getElementById('welcomeName').textContent = `¡Hola, ${nombre}! 👋`;
+
+      // Banner dinámico
+      const h = new Date().getHours();
+      document.getElementById('bannerMsg').textContent = 'Revisa el inventario y los reportes para mantener todo bajo control.';
+      document.getElementById('bannerTip').textContent = '💡 Tip: Usa la barra de navegación para acceder rápido a tus secciones.';
+      if (h < 12)      { document.getElementById('bannerIcon').textContent = '☀️'; document.getElementById('bannerMoti').textContent = '¡Arranca el día con energía! Hoy lo vas a lograr.'; }
+      else if (h < 18) { document.getElementById('bannerIcon').textContent = '⚡'; document.getElementById('bannerMoti').textContent = '¡Ya casi terminas, mantente firme!'; }
+      else             { document.getElementById('bannerIcon').textContent = '🌙'; document.getElementById('bannerMoti').textContent = '¡Hora de descansar y recargar energía!'; }
+
+      // Arrancar notificaciones
+      loadNotifications();
+    });
+
+    // ── Cerrar sesión ────────────────────────────────────────────────────
+    document.getElementById('cerrarSesion').addEventListener('click', async () => {
+    try {
+      // Guardar todas las claves de seen/cache/last de TODOS los usuarios
+      const preserve = {};
+      for (const k of Object.keys(localStorage)) {
+        if (k.startsWith('notif_')) preserve[k] = localStorage.getItem(k);
+      }
+      await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+      localStorage.clear();
+      // Restaurarlas para que otros usuarios no pierdan su estado
+      for (const [k, v] of Object.entries(preserve)) {
+        localStorage.setItem(k, v);
+      }
+    } catch {}
+    window.location.href = '/login.html';
+  });
+
+    // ════════════════════════════════════════════════════════════════════
+    //  NOTIFICACIONES
+    // ════════════════════════════════════════════════════════════════════
+    const REFRESH_MS  = 10 * 60 * 1000;
+    const _uid        = () => localStorage.getItem('usuario_id') || localStorage.getItem('email') || 'maestro';
+    const KEY_SEEN    = () => `notif_seen_ids_${_uid()}`;
+    const KEY_CACHE   = () => `notif_cache_${_uid()}`;
+    const KEY_LAST    = () => `notif_last_${_uid()}`;
+
+    let notifications = [];
+    let dropdownOpen  = false;
+    let dropdownEl    = null;
+    let refreshTimer  = null;
+    let cdTimer       = null;
+    let nextAt        = null;
+    let loading       = false;
+
+    const btnBell = document.getElementById('btnBell');
+    const badge   = document.getElementById('bellBadge');
+
+    const getSeenIds    = () => { try { return JSON.parse(localStorage.getItem(KEY_SEEN()) || '[]').map(String); } catch { return []; } };
+    const saveSeenIds   = ids => localStorage.setItem(KEY_SEEN(), JSON.stringify([...new Set(ids.map(String))]));
+    const getCached     = () => { try { return JSON.parse(localStorage.getItem(KEY_CACHE()) || 'null'); } catch { return null; } };
+    const saveCache     = v  => localStorage.setItem(KEY_CACHE(), JSON.stringify(v));
+    const getLastFetch  = () => parseInt(localStorage.getItem(KEY_LAST()) || '0', 10);
+    const saveLastFetch = () => localStorage.setItem(KEY_LAST(), Date.now().toString());
+
+    function timeAgo(d) {
+      const s = Math.floor((Date.now() - new Date(d).getTime()) / 1000);
+      if (s < 60)    return 'Hace un momento';
+      if (s < 3600)  return `Hace ${Math.floor(s / 60)} min`;
+      if (s < 86400) return `Hace ${Math.floor(s / 3600)} h`;
+      return `Hace ${Math.floor(s / 86400)} día(s)`;
+    }
+
+    function iconTipo(t = '') {
+      const l = t.toLowerCase();
+      if (l.includes('organ'))    return '🌱';
+      if (l.includes('inorgan'))  return '♻️';
+      if (l.includes('peligros')) return '⚠️';
+      if (l.includes('reciclable')) return '♻️';
+      return '🗑️';
+    }
+
+    function normalize(r) {
+      const rawId = r.id_residuo ?? r.id ?? r._id ?? r.ID ?? null;
+      const id = (rawId !== null && rawId !== '')
+        ? String(rawId).trim()
+        : `${r.fecha_registro || ''}_${r.tipo_residuo || ''}_${r.departamento || ''}`;
+      return {
+        id,
+        tipo       : r.tipo_residuo  || r.tipo  || 'Residuo',
+        depto      : r.departamento  || r.area  || '—',
+        peso       : r.peso_kg != null ? `${r.peso_kg} kg` : (r.peso || '—'),
+        bolsas     : r.cantidad_bolsas != null ? r.cantidad_bolsas : '—',
+        ubicacion  : r.ubicacion     || '—',
+        fecha      : r.fecha_registro || r.createdAt || r.fecha || r.created_at || new Date().toISOString(),
+        colaborador: r.nombre || r.nombre_usuario || r.colaborador || null,
+      };
+    }
+
+    async function fetchResiduos() {
+      const res = await fetch('/api/residuos', { credentials: 'include', headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const list = Array.isArray(data) ? data : (data.data || data.residuos || []);
+      return list.map(normalize);
+    }
+
+    async function loadNotifications(force = false) {
+  const cached  = getCached();
+  const elapsed = Date.now() - getLastFetch();
+
+  if (!force && cached && elapsed < REFRESH_MS) {
+    notifications = cached.map(n => ({ ...n, id: String(n.id) }));
+    updateBadge();
+    if (dropdownOpen) renderDropdown();
+    scheduleRefresh();
+    return;
+  }
+
+  loading = true;
+  if (dropdownOpen) renderDropdown();
+
+  try {
+    const fresh = await fetchResiduos();
+
+    // ✅ Solo necesitamos saber qué IDs ya vio el usuario.
+    // El caché no participa en esta decisión.
+    notifications = fresh.slice(0, 100);
+    saveCache(notifications);
+    saveLastFetch();
+
+    // ✅ Agitar campana solo si hay IDs que el usuario nunca ha visto
+    const seen = new Set(getSeenIds());
+    const hayNuevas = notifications.some(n => !seen.has(String(n.id)));
+    if (hayNuevas) shakeBell();
+
+  } catch (err) {
+    console.warn('⚠️ Error cargando residuos:', err.message);
+    notifications = (cached || []).map(n => ({ ...n, id: String(n.id) }));
+  }
+
+  loading = false;
+  updateBadge();
+  if (dropdownOpen) renderDropdown();
+  scheduleRefresh();
+}
+
+    function updateBadge() {
+      const seen   = new Set(getSeenIds());
+      const unseen = notifications.filter(n => !seen.has(String(n.id)));
+      if (unseen.length > 0) {
+        badge.textContent = unseen.length > 99 ? '99+' : unseen.length;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function markAllRead() {
+      saveSeenIds(notifications.map(n => String(n.id)));
+      updateBadge();
+      renderDropdown();
+    }
+
+    function shakeBell() {
+      btnBell.classList.remove('shake');
+      void btnBell.offsetWidth;
+      btnBell.classList.add('shake');
+      btnBell.addEventListener('animationend', () => btnBell.classList.remove('shake'), { once: true });
+    }
+
+    function scheduleRefresh() {
+      clearTimeout(refreshTimer);
+      nextAt       = Date.now() + REFRESH_MS;
+      refreshTimer = setTimeout(() => loadNotifications(true), REFRESH_MS);
+    }
+
+    function timeUntilRefresh() {
+      const s = Math.max(0, Math.floor((nextAt - Date.now()) / 1000));
+      return `${Math.floor(s / 60).toString().padStart(2, '0')}:${(s % 60).toString().padStart(2, '0')}`;
+    }
+
+    function renderDropdown() {
+      if (!dropdownEl) return;
+      const seen = new Set(getSeenIds());
+      let body = '';
+
+      if (loading) {
+        body = `<div class="notif-loading"><div class="spinner"></div>Cargando registros…</div>`;
+      } else if (notifications.length === 0) {
+        body = `<div class="notif-empty"><span class="notif-empty-icon">🔕</span>Sin registros aún</div>`;
+      } else {
+        body = notifications.map((n, i) => {
+          const unread = !seen.has(String(n.id));
+          return `
+            <div class="notif-item ${unread ? 'unread' : ''}" style="animation-delay:${Math.min(i, 8) * .04}s">
+              <div class="notif-icon">${iconTipo(n.tipo)}</div>
+              <div class="notif-content">
+                <div class="notif-text">
+                  <strong>${n.depto}</strong> · ${n.tipo} · ${n.peso}
+                  ${n.bolsas !== '—' ? `· ${n.bolsas} bolsa(s)` : ''}
+                </div>
+                <div class="notif-meta">
+                  <span>${timeAgo(n.fecha)}</span>
+                  ${n.ubicacion !== '—'  ? `<span class="notif-tag">📍 ${n.ubicacion}</span>` : ''}
+                  ${n.colaborador        ? `<span class="notif-tag">👤 ${n.colaborador}</span>` : ''}
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      const hasUnread = !loading && notifications.some(n => !seen.has(String(n.id)));
+
+      dropdownEl.innerHTML = `
+        <div class="notif-header">
+          <div class="notif-header-title">♻️ Registros de Residuos</div>
+          ${hasUnread ? `<button class="btn-mark-read" id="btnMarkRead">Marcar leído</button>` : ''}
+        </div>
+        <div class="notif-list">${body}</div>
+        <div class="notif-footer">
+          <div class="notif-refresh-info">
+            <span class="spinner-sm"></span>
+            Refresco en <strong id="cdLabel">${timeUntilRefresh()}</strong>
+            &nbsp;·&nbsp;
+            <button class="btn-refresh-now" id="btnNow">Refrescar</button>
+          </div>
+        </div>`;
+
+      dropdownEl.querySelector('#btnMarkRead')?.addEventListener('click', markAllRead);
+      dropdownEl.querySelector('#btnNow')?.addEventListener('click', () => {
+        clearTimeout(refreshTimer);
+        loadNotifications(true);
+      });
+
+      clearInterval(cdTimer);
+      cdTimer = setInterval(() => {
+        const lbl = document.getElementById('cdLabel');
+        if (lbl) lbl.textContent = timeUntilRefresh();
+      }, 1000);
+    }
+
+    function openDropdown() {
+      if (dropdownEl) return;
+      dropdownEl = document.createElement('div');
+      dropdownEl.className = 'notif-dropdown';
+      document.querySelector('.bell-wrapper').appendChild(dropdownEl);
+      renderDropdown();
+      dropdownOpen = true;
+    }
+
+    function closeDropdown() {
+      if (!dropdownEl) return;
+      clearInterval(cdTimer);
+      dropdownEl.classList.add('closing');
+      setTimeout(() => { dropdownEl?.remove(); dropdownEl = null; dropdownOpen = false; }, 180);
+    }
+
+    btnBell.addEventListener('click', e => {
+      e.stopPropagation();
+      dropdownOpen ? closeDropdown() : openDropdown();
+    });
+
+    document.addEventListener('click', e => {
+      if (dropdownOpen && dropdownEl && !dropdownEl.contains(e.target) && e.target !== btnBell)
+        closeDropdown();
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && Date.now() - getLastFetch() >= REFRESH_MS)
+        loadNotifications(true);
+    });
+  </script>
+</body>
+</html>

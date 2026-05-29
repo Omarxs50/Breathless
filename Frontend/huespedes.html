@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registro de Huéspedes</title>
+<style>
+
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+
+:root {
+  --green: #58cc02;
+  --green-dark: #46a302;
+  --green-light: #f1ffe9;
+  --bg: #f0f4f8;
+  --white: #ffffff;
+  --gray: #eee;
+  --text: #2d3748;
+  --subtext: #718096;
+  --shadow: 0 8px 24px rgba(0,0,0,0.10);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+.container {
+  width: 520px;
+  background: var(--white);
+  padding: 28px 28px 24px;
+  border-radius: 24px;
+  box-shadow: var(--shadow);
+}
+
+.progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+.progress {
+  flex: 1;
+  height: 10px;
+  background: var(--gray);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.progress-bar {
+  height: 10px;
+  width: 0%;
+  background: linear-gradient(90deg, var(--green), #a3e635);
+  border-radius: 10px;
+  transition: width .45s cubic-bezier(.4,0,.2,1);
+}
+.step-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--subtext);
+  white-space: nowrap;
+}
+
+h2 {
+  text-align: center;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.subtitle {
+  text-align: center;
+  font-size: 13px;
+  color: var(--subtext);
+  margin-bottom: 20px;
+}
+
+.field { margin-bottom: 14px; }
+.field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--subtext);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  padding: 14px 16px;
+  font-size: 16px;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  border-radius: 12px;
+  border: 2.5px solid #e8edf2;
+  color: var(--text);
+  outline: none;
+  transition: border-color .2s, background .2s;
+  background: #fff;
+}
+.field textarea {
+  font-weight: 400;
+  resize: vertical;
+}
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  border-color: var(--green);
+  background: var(--green-light);
+}
+.field .select-wrap {
+  position: relative;
+}
+.field .select-wrap::after {
+  content: '▾';
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 14px;
+  color: var(--subtext);
+  pointer-events: none;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  margin-top: 4px;
+}
+.card {
+  border: 2.5px solid #e8edf2;
+  border-radius: 14px;
+  padding: 12px 8px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color .2s, background .2s, transform .15s;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  user-select: none;
+}
+.card:hover {
+  border-color: var(--green);
+  background: var(--green-light);
+  transform: translateY(-2px);
+}
+.card.selected {
+  border-color: var(--green);
+  background: var(--green-light);
+}
+.card.pop { animation: pop .25s ease; }
+@keyframes pop {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(0.93); }
+  100% { transform: scale(1); }
+}
+.card-icon { font-size: 26px; display: block; margin-bottom: 4px; }
+
+.hint {
+  font-size: 11px;
+  color: var(--subtext);
+  margin-top: 6px;
+  text-align: center;
+}
+
+.btn {
+  margin-top: 20px;
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 14px;
+  background: var(--green);
+  color: white;
+  font-size: 16px;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background .2s, transform .15s;
+  letter-spacing: 0.3px;
+}
+.btn:hover { background: var(--green-dark); transform: translateY(-1px); }
+.btn:active { transform: scale(0.98); }
+.btn:disabled { background: #cbd5e0; cursor: not-allowed; transform: none; }
+
+.step { display: none; }
+.step.active { display: block; }
+
+.success-icon {
+  text-align: center;
+  font-size: 52px;
+  margin-bottom: 6px;
+  animation: bounceIn .5s ease;
+}
+@keyframes bounceIn {
+  0%   { transform: scale(0.5); opacity: 0; }
+  70%  { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+.summary-box {
+  background: var(--green-light);
+  border: 2px solid #c5f07a;
+  border-radius: 16px;
+  padding: 18px 20px;
+  margin-top: 14px;
+}
+.summary-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px dashed #d4f0a0;
+  font-size: 14px;
+  color: var(--text);
+}
+.summary-row:last-child { border-bottom: none; }
+.s-icon { font-size: 20px; width: 28px; text-align: center; flex-shrink: 0; }
+.s-label { color: var(--subtext); font-weight: 600; min-width: 110px; flex-shrink: 0; }
+.s-value { font-weight: 800; flex: 1; }
+
+.temporada-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 800;
+}
+.t-alta  { background: #fef3c7; color: #92400e; }
+.t-media { background: #dbeafe; color: #1e40af; }
+.t-baja  { background: #d1fae5; color: #065f46; }
+
+.badge-periodo {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #e2e8f0;
+  color: #4a5568;
+}
+
+.btn-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+.btn-row .btn { margin-top: 0; flex: 1; }
+.btn-secondary {
+  background: #f0f4f8;
+  color: var(--text);
+  border: 2.5px solid #e2e8f0;
+}
+.btn-secondary:hover { background: #e2e8f0; }
+.btn-salir {
+  background: #e2e8f0;
+  color: #4a5568;
+  border: 2.5px solid #e2e8f0;
+}
+.btn-salir:hover { background: #cbd5e0; color: #2d3748; }
+
+.alert-duplicado {
+  display: none;
+  background: #fef3c7;
+  border: 2px solid #f59e0b;
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin-top: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #92400e;
+  text-align: center;
+}
+.alert-duplicado.visible { display: block; }
+
+.step.active {
+  animation: fadeUp .3s ease;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Modal animación */
+#modalAdvertencia {
+  animation: fadeIn 0.2s ease;
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+#modalAdvertencia > div {
+  animation: slideUp 0.3s ease;
+}
+@keyframes slideUp {
+  from { transform: translateY(30px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="progress-wrap">
+    <div class="progress">
+      <div class="progress-bar" id="progress"></div>
+    </div>
+    <span class="step-label" id="stepLabel">1 / 4</span>
+  </div>
+
+  <!-- PASO 1: AÑO Y MES -->
+  <div class="step active" id="step-0">
+    <h2>📅 Período</h2>
+    <p class="subtitle">¿A qué mes corresponde este registro?</p>
+
+    <div class="field">
+      <label>Año</label>
+      <input type="number" id="anio" min="2020" max="2099" placeholder="Ej: 2026">
+    </div>
+
+    <div class="field">
+      <label>Mes</label>
+      <div class="select-wrap">
+        <select id="mes">
+          <option value="">— Selecciona un mes —</option>
+          <option value="1">Enero</option>
+          <option value="2">Febrero</option>
+          <option value="3">Marzo</option>
+          <option value="4">Abril</option>
+          <option value="5">Mayo</option>
+          <option value="6">Junio</option>
+          <option value="7">Julio</option>
+          <option value="8">Agosto</option>
+          <option value="9">Septiembre</option>
+          <option value="10">Octubre</option>
+          <option value="11">Noviembre</option>
+          <option value="12">Diciembre</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="alert-duplicado" id="alertaDuplicado">
+      ⚠️ Ya existe un registro para este período. Al guardar se sobreescribirá.
+    </div>
+
+    <button type="button" class="btn" onclick="guardarPeriodo()">Continuar →</button>
+  </div>
+
+  <!-- PASO 2: HUÉSPEDES -->
+  <div class="step" id="step-1">
+    <h2>🛏️ Datos del período</h2>
+    <p class="subtitle">Registra los huéspedes</p>
+
+    <div class="field">
+      <label>Período dentro del mes</label>
+      <div class="select-wrap">
+        <select id="periodo">
+          <option value="mes_completo">📊 Mes Completo (sobrescribe)</option>
+          <option value="quincena1">📅 Primera Quincena (días 1-15)</option>
+          <option value="quincena2">📅 Segunda Quincena (días 16-30/31)</option>
+          <option value="semana1">📆 Semana 1</option>
+          <option value="semana2">📆 Semana 2</option>
+          <option value="semana3">📆 Semana 3</option>
+          <option value="semana4">📆 Semana 4</option>
+        </select>
+      </div>
+      <p class="hint">💡 Si registras por quincenas/semanas, el sistema los sumará automáticamente en reportes</p>
+    </div>
+
+    <div class="field">
+      <label>Total de huéspedes</label>
+      <input type="number" id="huespedes" min="1" placeholder="Ej: 3 200">
+    </div>
+
+    <div class="field">
+      <label>Noches promedio por estancia</label>
+      <input type="number" id="noches" min="0.1" step="0.1" placeholder="Ej: 4.2">
+    </div>
+
+    <div class="field">
+      <label>Notas (opcional)</label>
+      <textarea id="notas" rows="2" placeholder="Ej: Registro parcial, falta la última semana..."></textarea>
+    </div>
+
+    <p class="hint">📌 Divide las noches totales entre el número de reservas del período</p>
+
+    <button type="button" class="btn" onclick="guardarHuespedes()">Continuar →</button>
+  </div>
+
+  <!-- PASO 3: TEMPORADA -->
+  <div class="step" id="step-2">
+    <h2>🌡️ Temporada</h2>
+    <p class="subtitle">Clasifica la ocupación del período</p>
+
+    <div class="field">
+      <label>Tipo de temporada</label>
+      <div class="cards">
+        <div class="card" data-value="alta" onclick="seleccionarTemporada(this)">
+          <span class="card-icon">🔥</span>Alta
+        </div>
+        <div class="card" data-value="media" onclick="seleccionarTemporada(this)">
+          <span class="card-icon">🌤️</span>Media
+        </div>
+        <div class="card" data-value="baja" onclick="seleccionarTemporada(this)">
+          <span class="card-icon">🌧️</span>Baja
+        </div>
+      </div>
+      <p class="hint">Alta: dic, ene–mar, jul–ago &nbsp;·&nbsp; Media: abr, sep–oct &nbsp;·&nbsp; Baja: may–jun, nov</p>
+    </div>
+  </div>
+
+  <!-- PASO 4: RESUMEN -->
+  <div class="step" id="step-resumen">
+    <div class="success-icon">✅</div>
+    <h2>Confirma el registro</h2>
+    <p class="subtitle">Revisa los datos antes de guardar</p>
+
+    <div class="summary-box">
+      <div class="summary-row">
+        <span class="s-icon">📅</span>
+        <span class="s-label">Período</span>
+        <span class="s-value" id="res-periodo">—</span>
+      </div>
+      <div class="summary-row">
+        <span class="s-icon">📊</span>
+        <span class="s-label">Tipo</span>
+        <span class="s-value" id="res-tipo-periodo">—</span>
+      </div>
+      <div class="summary-row">
+        <span class="s-icon">🛏️</span>
+        <span class="s-label">Huéspedes</span>
+        <span class="s-value" id="res-huespedes">—</span>
+      </div>
+      <div class="summary-row">
+        <span class="s-icon">🌙</span>
+        <span class="s-label">Noches prom.</span>
+        <span class="s-value" id="res-noches">—</span>
+      </div>
+      <div class="summary-row">
+        <span class="s-icon">🌡️</span>
+        <span class="s-label">Temporada</span>
+        <span class="s-value" id="res-temporada">—</span>
+      </div>
+      <div class="summary-row" id="row-notas" style="display:none;">
+        <span class="s-icon">📝</span>
+        <span class="s-label">Notas</span>
+        <span class="s-value" id="res-notas">—</span>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-secondary" onclick="reiniciar()">↩ Nuevo</button>
+      <button type="button" class="btn" id="btnGuardar" onclick="guardar()">💾 Guardar</button>
+    </div>
+    <button type="button" class="btn btn-salir" onclick="salir()">🚪 Salir</button>
+  </div>
+
+</div>
+
+<!-- Modal de advertencia personalizado -->
+<div id="modalAdvertencia" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); justify-content:center; align-items:center; z-index:9999;">
+  <div style="background:white; border-radius:24px; padding:28px; max-width:400px; text-align:center; box-shadow:0 20px 35px rgba(0,0,0,0.2);">
+    <div style="font-size:48px; margin-bottom:12px;">⚠️</div>
+    <h3 style="color:#92400e; margin-bottom:12px;" id="modalTitulo">Mes completo existente</h3>
+    <p style="color:#4a5568; margin-bottom:24px;" id="modalMensaje">Este mes ya tiene un registro de mes completo.</p>
+    <div style="display:flex; gap:12px;">
+      <button id="btnIrListado" style="flex:1; background:#58cc02; border:none; padding:12px; border-radius:12px; color:white; font-weight:700; cursor:pointer;">📋 Ir al listado</button>
+      <button id="btnCambiarMesCompleto" style="flex:1; background:#e2e8f0; border:none; padding:12px; border-radius:12px; color:#2d3748; font-weight:700; cursor:pointer;">🔄 Usar Mes Completo</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+function playClick() {
+  const chord = [523.25, 659.25, 783.99];
+  chord.forEach((freq, i) => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    const t = audioCtx.currentTime + i * 0.05;
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(0.10, t + 0.03);
+    gain.gain.setValueAtTime(0.10, t + 0.08);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.9);
+    osc.start(t);
+    osc.stop(t + 0.95);
+  });
+}
+
+function playSuccess() {
+  const notes = [523, 659, 784, 1047];
+  notes.forEach((freq, i) => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    const t = audioCtx.currentTime + i * 0.1;
+    gain.gain.setValueAtTime(0.15, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.4);
+    osc.start(t);
+    osc.stop(t + 0.4);
+  });
+}
+
+const MESES = ['','Enero','Febrero','Marzo','Abril','Mayo','Junio',
+               'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+const PERIODOS = {
+  mes_completo: 'Mes Completo',
+  quincena1: 'Primera Quincena (días 1-15)',
+  quincena2: 'Segunda Quincena (días 16-30/31)',
+  semana1: 'Semana 1',
+  semana2: 'Semana 2',
+  semana3: 'Semana 3',
+  semana4: 'Semana 4'
+};
+
+let step = 0;
+const TOTAL_STEPS = 4;
+const registro = {};
+
+const progressBar = document.getElementById('progress');
+const stepLabel   = document.getElementById('stepLabel');
+
+function updateProgress() {
+  const pct = ((step + 1) / (TOTAL_STEPS + 1)) * 100;
+  progressBar.style.width = pct + '%';
+  stepLabel.textContent = step < TOTAL_STEPS ? `${step + 1} / ${TOTAL_STEPS}` : '✓';
+}
+
+function goTo(s) {
+  document.querySelectorAll('.step').forEach(el => el.classList.remove('active'));
+  if (s === 'resumen') {
+    document.getElementById('step-resumen').classList.add('active');
+  } else {
+    document.getElementById(`step-${s}`).classList.add('active');
+  }
+  step = (s === 'resumen') ? TOTAL_STEPS : s;
+  updateProgress();
+}
+
+// Función para verificar si un mes ya tiene mes_completo
+async function verificarMesCompleto(anio, mes) {
+  try {
+    const res = await fetch(`/api/huespedes/listado?anio=${anio}`);
+    const data = await res.json();
+    
+    const existeCompleto = data.registros.some(r => 
+      r.anio === parseInt(anio) && 
+      r.mes === parseInt(mes) && 
+      r.periodo === 'mes_completo'
+    );
+    
+    return existeCompleto;
+  } catch (err) {
+    console.error('Error al verificar:', err);
+    return false;
+  }
+}
+
+// Función para mostrar el modal de advertencia
+function mostrarModalAdvertencia(mensaje, onIrListado, onCambiar) {
+  const modal = document.getElementById('modalAdvertencia');
+  const modalMensaje = document.getElementById('modalMensaje');
+  
+  modalMensaje.textContent = mensaje;
+  modal.style.display = 'flex';
+  
+  const btnIrListado = document.getElementById('btnIrListado');
+  const btnCambiar = document.getElementById('btnCambiarMesCompleto');
+  
+  const newBtnIrListado = btnIrListado.cloneNode(true);
+  const newBtnCambiar = btnCambiar.cloneNode(true);
+  btnIrListado.parentNode.replaceChild(newBtnIrListado, btnIrListado);
+  btnCambiar.parentNode.replaceChild(newBtnCambiar, btnCambiar);
+  
+  newBtnIrListado.addEventListener('click', () => {
+    modal.style.display = 'none';
+    if (onIrListado) onIrListado();
+  });
+  
+  newBtnCambiar.addEventListener('click', () => {
+    modal.style.display = 'none';
+    if (onCambiar) onCambiar();
+  });
+}
+
+// Cerrar modal si se hace clic fuera
+window.addEventListener('click', (event) => {
+  const modal = document.getElementById('modalAdvertencia');
+  if (event.target === modal) {
+    modal.style.display = 'none';
+  }
+});
+
+// ---- PASO 1: periodo ----
+async function guardarPeriodo() {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const anio = parseInt(document.getElementById('anio').value);
+  const mes  = parseInt(document.getElementById('mes').value);
+
+  if (!anio || anio < 2020 || anio > 2099) { alert('⚠️ Ingresa un año válido (2020–2099)'); return; }
+  if (!mes) { alert('⚠️ Selecciona un mes'); return; }
+
+  playClick();
+  registro.anio = anio;
+  registro.mes  = mes;
+  
+  const yaTieneCompleto = await verificarMesCompleto(anio, mes);
+  if (yaTieneCompleto) {
+    const alertaDiv = document.getElementById('alertaDuplicado');
+    alertaDiv.textContent = '⚠️ Este mes ya tiene MES COMPLETO. Solo puedes editar el existente.';
+    alertaDiv.classList.add('visible');
+  } else {
+    document.getElementById('alertaDuplicado').classList.remove('visible');
+  }
+
+  goTo(1);
+}
+
+// ---- PASO 2: huéspedes ----
+async function guardarHuespedes() {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  
+  const h = parseInt(document.getElementById('huespedes').value);
+  const n = parseFloat(document.getElementById('noches').value);
+  const periodo = document.getElementById('periodo').value;
+  const notas = document.getElementById('notas').value;
+
+  if (!h || h < 1) { alert('⚠️ Ingresa un número de huéspedes válido'); return; }
+  if (!n || n <= 0) { alert('⚠️ Ingresa las noches promedio'); return; }
+
+  if (periodo !== 'mes_completo') {
+    const yaTieneCompleto = await verificarMesCompleto(registro.anio, registro.mes);
+    
+    if (yaTieneCompleto) {
+      const nombreMes = MESES[registro.mes];
+      mostrarModalAdvertencia(
+        `El mes ${nombreMes} ${registro.anio} ya tiene MES COMPLETO.\nNo puedes agregar "${PERIODOS[periodo]}".`,
+        () => { window.location.href = 'listado_huespedes.html'; },
+        () => { 
+          document.getElementById('periodo').value = 'mes_completo';
+          alert('✅ Cambiado a "Mes Completo". Ahora puedes continuar.');
+        }
+      );
+      return;
+    }
+  }
+
+  playClick();
+  registro.total_huespedes = h;
+  registro.noches_promedio = n;
+  registro.periodo = periodo;
+  registro.notas = notas;
+  
+  goTo(2);
+}
+
+// ---- PASO 3: temporada ----
+function seleccionarTemporada(card) {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  playClick();
+  card.classList.add('pop');
+  card.addEventListener('animationend', () => card.classList.remove('pop'), { once: true });
+
+  document.querySelectorAll('#step-2 .card').forEach(c => c.classList.remove('selected'));
+  card.classList.add('selected');
+  registro.temporada = card.dataset.value;
+
+  mostrarResumen();
+}
+
+// ---- RESUMEN ----
+function mostrarResumen() {
+  const labels = { alta: 'Alta 🔥', media: 'Media 🌤️', baja: 'Baja 🌧️' };
+  const badgeClass = { alta: 't-alta', media: 't-media', baja: 't-baja' };
+
+  document.getElementById('res-periodo').textContent = `${MESES[registro.mes]} ${registro.anio}`;
+  document.getElementById('res-tipo-periodo').innerHTML = `<span class="badge-periodo">📊 ${PERIODOS[registro.periodo] || registro.periodo}</span>`;
+  document.getElementById('res-huespedes').textContent = registro.total_huespedes.toLocaleString('es-MX') + ' huéspedes';
+  document.getElementById('res-noches').textContent = registro.noches_promedio + ' noches';
+  document.getElementById('res-temporada').innerHTML = `<span class="temporada-badge ${badgeClass[registro.temporada]}">${labels[registro.temporada]}</span>`;
+  
+  if (registro.notas && registro.notas.trim() !== '') {
+    document.getElementById('res-notas').textContent = registro.notas;
+    document.getElementById('row-notas').style.display = 'flex';
+  } else {
+    document.getElementById('row-notas').style.display = 'none';
+  }
+
+  goTo('resumen');
+  playSuccess();
+}
+
+// ---- GUARDAR ----
+async function guardar() {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  playClick();
+
+  const btnGuardar = document.getElementById('btnGuardar');
+  btnGuardar.disabled = true;
+  btnGuardar.textContent = '⏳ Guardando…';
+
+  const payload = {
+    anio: registro.anio,
+    mes: registro.mes,
+    periodo: registro.periodo,
+    total_huespedes: registro.total_huespedes,
+    noches_promedio: registro.noches_promedio,
+    temporada: registro.temporada,
+    notas: registro.notas || null
+  };
+
+  console.log('📤 Enviando:', payload);
+
+  try {
+    const res = await fetch('/api/huespedes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify(payload),
+    });
+
+    const data = await res.json();
+    
+    if (!res.ok) throw new Error(data.mensaje || `HTTP ${res.status}`);
+
+    // ✅ Estado visual de guardado
+    btnGuardar.style.background = '#c6f6d5';
+    btnGuardar.style.color = '#276749';
+    btnGuardar.textContent = '✅ Guardado';
+
+    // ✅ Volver a habilitar el botón PERO sin reiniciar el formulario
+    setTimeout(() => {
+      btnGuardar.disabled = false;
+      btnGuardar.style.background = '';
+      btnGuardar.style.color = '';
+      btnGuardar.textContent = '💾 Guardar';
+    }, 2000);
+
+  } catch (err) {
+    console.error('Error al guardar huéspedes:', err);
+    alert('❌ No se pudo guardar: ' + err.message);
+
+    btnGuardar.disabled = false;
+    btnGuardar.textContent = '💾 Guardar';
+  }
+}
+
+// ---- SALIR ----
+function salir() {
+  window.location.href = 'index.html';
+}
+
+// ---- REINICIAR ----
+function reiniciar() {
+  Object.keys(registro).forEach(k => delete registro[k]);
+  step = 0;
+
+  document.getElementById('anio').value = new Date().getFullYear();
+  document.getElementById('mes').value = '';
+  document.getElementById('periodo').value = 'mes_completo';
+  document.getElementById('huespedes').value = '';
+  document.getElementById('noches').value = '';
+  document.getElementById('notas').value = '';
+  document.getElementById('alertaDuplicado').classList.remove('visible');
+  document.querySelectorAll('.card').forEach(c => c.classList.remove('selected'));
+
+  const btnGuardar = document.getElementById('btnGuardar');
+  btnGuardar.disabled = false;
+  btnGuardar.style.background = '';
+  btnGuardar.style.color = '';
+  btnGuardar.textContent = '💾 Guardar';
+
+  goTo(0);
+}
+
+// Pre-llenar año actual
+document.getElementById('anio').value = new Date().getFullYear();
+
+updateProgress();
+</script>
+
+</body>
+</html>

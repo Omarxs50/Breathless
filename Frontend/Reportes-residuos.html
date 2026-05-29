@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Dashboard Ecológico</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0/dist/chartjs-plugin-datalabels.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: radial-gradient(circle at 10% 20%, #0a0f1e, #03050b);
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, 'DM Sans', sans-serif;
+      color: #eef5ff;
+      line-height: 1.5;
+      min-height: 100vh;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    @import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&family=DM+Mono:wght@400;500&display=swap');
+
+    :root {
+      --glow-cyan: #00f0ff;
+      --glow-purple: #b06eff;
+      --glow-green: #00e599;
+      --glow-amber: #ffb347;
+      --bg-deep: #050914;
+      --card-glass: rgba(15, 25, 45, 0.65);
+      --border-neon: rgba(0, 240, 255, 0.25);
+      --shadow-neon: 0 0 12px rgba(0, 240, 255, 0.3);
+      --text-primary: #f0f6ff;
+      --text-dim: #92a5c9;
+    }
+
+    body.light-mode {
+      background: radial-gradient(circle at 10% 20%, #dff0fb, #eef7ff);
+      color: #0d1f3c;
+    }
+    body.light-mode::before {
+      background-image:
+        linear-gradient(rgba(0, 120, 180, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 120, 180, 0.06) 1px, transparent 1px);
+    }
+    body.light-mode .neural-header {
+      background: rgba(210, 238, 255, 0.95);
+      border-color: rgba(0, 140, 200, 0.45);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    }
+    body.light-mode .filter-neon-bar {
+      background: rgba(215, 240, 255, 0.92);
+      border-color: rgba(0, 140, 200, 0.35);
+    }
+    body.light-mode .chart-card {
+      background: rgba(230, 246, 255, 0.95);
+      border-color: rgba(0, 160, 210, 0.3);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.07);
+    }
+    body.light-mode .kpi-card-neon {
+      background: rgba(220, 243, 255, 0.95);
+      border-color: rgba(0, 180, 160, 0.45);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.07);
+    }
+    body.light-mode .kpi-card-neon:hover {
+      border-color: #0099cc;
+      box-shadow: 0 0 14px rgba(0,153,204,0.18);
+    }
+    body.light-mode .kpi-icon { filter: none; }
+    body.light-mode .kpi-value { color: #0a1e38 !important; text-shadow: none !important; }
+    body.light-mode .kpi-label { color: #2a5070 !important; }
+    body.light-mode .kpi-sub   { color: #1a6fb5 !important; }
+    body.light-mode .brand h1 {
+      background: linear-gradient(135deg, #006699, #7c3aed, #009966);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      text-shadow: none;
+    }
+    body.light-mode .brand-sub { color: #3a5a80; }
+    body.light-mode .chart-title { color: #005f88; }
+    body.light-mode .filter-group label { color: #005f88; }
+    body.light-mode .filter-group select {
+      background: #e2f4ff;
+      border-color: #7abcd8;
+      color: #0d1f3c;
+    }
+    body.light-mode .filter-group select:focus {
+      border-color: #0099cc;
+      box-shadow: 0 0 6px rgba(0,153,204,0.3);
+    }
+    body.light-mode .btn-neon {
+      background: rgba(255,255,255,0.85);
+      border-color: #0099cc;
+      color: #004466;
+    }
+    body.light-mode .btn-neon:hover {
+      background: #0099cc;
+      color: #ffffff;
+      box-shadow: 0 0 10px rgba(0,153,204,0.4);
+    }
+    body.light-mode .btn-primary-neon { box-shadow: 0 0 8px rgba(0,200,150,0.4); }
+    body.light-mode .funnel-bar-wrap,
+    body.light-mode .pir-bar-wrap { background: #b8dff0; box-shadow: inset 0 0 4px rgba(0,0,0,0.08); }
+    body.light-mode .funnel-label,
+    body.light-mode .pir-label { color: #0d2a4c; }
+    body.light-mode .funnel-kg,
+    body.light-mode .pir-kg { color: #1a4a70; }
+    body.light-mode .empty-message { color: #3a6080; }
+    body.light-mode .loading-state { color: #006699; }
+    body.light-mode .error-state { color: #b02020; }
+    body.light-mode .spinner { border-color: #aaccdd; border-top-color: #009966; }
+    body.light-mode .badge-alta  { border-color: #007744; color: #003322; background: #bbf0d8; }
+    body.light-mode .badge-media { border-color: #996600; color: #3d2800; background: #ffe4a0; }
+    body.light-mode .badge-baja  { border-color: #1144aa; color: #061a44; background: #b8ccff; }
+
+    body::before {
+      content: "";
+      position: fixed; top: 0; left: 0;
+      width: 100%; height: 100%;
+      background-image:
+        linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none; z-index: 0;
+    }
+
+    .app-container {
+      position: relative; z-index: 2;
+      max-width: 1800px;
+      margin: 0 auto;
+      padding: 1.5rem 2rem;
+    }
+
+    .neural-header {
+      backdrop-filter: blur(16px);
+      background: rgba(8, 18, 32, 0.7);
+      border-radius: 2rem;
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05);
+      padding: 0.9rem 2rem;
+      margin-bottom: 2rem;
+      display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 1rem;
+    }
+
+    .brand h1 {
+      font-size: 1.8rem; font-weight: 700;
+      background: linear-gradient(135deg, #aaffff, #7c3aed, #00e599);
+      background-clip: text; -webkit-background-clip: text; color: transparent;
+      letter-spacing: -0.02em; text-shadow: 0 0 5px rgba(0,240,255,0.3);
+      display: flex; align-items: center; gap: 10px;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem; color: var(--text-dim);
+      font-family: 'DM Mono', monospace; letter-spacing: 0.5px; margin-top: 4px;
+    }
+
+    .header-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+
+    .btn-neon {
+      background: rgba(0, 20, 40, 0.7);
+      border: 1px solid var(--glow-cyan);
+      padding: 8px 24px; border-radius: 40px;
+      font-weight: 600; font-size: 0.8rem; color: #caf0ff;
+      cursor: pointer; transition: all 0.25s ease;
+      backdrop-filter: blur(4px); font-family: 'DM Mono', monospace;
+    }
+    .btn-neon:hover {
+      background: var(--glow-cyan); color: #010514;
+      box-shadow: 0 0 12px var(--glow-cyan); border-color: white;
+    }
+
+    .filter-neon-bar {
+      background: rgba(8, 18, 32, 0.65); backdrop-filter: blur(12px);
+      border-radius: 2rem; border: 1px solid rgba(0, 240, 255, 0.3);
+      padding: 1rem 2rem; margin-bottom: 2rem;
+      display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1.5rem;
+    }
+
+    .filter-group { display: flex; flex-direction: column; gap: 6px; }
+    .filter-group label {
+      font-size: 0.65rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 2px; color: var(--glow-cyan);
+    }
+    .filter-group select {
+      background: #07111f; border: 1px solid #2a3a55;
+      border-radius: 2rem; padding: 10px 24px;
+      font-family: 'DM Mono', monospace; font-weight: 500;
+      font-size: 0.85rem; color: #e0f2fe; cursor: pointer;
+      transition: 0.2s; outline: none;
+    }
+    .filter-group select:focus { border-color: var(--glow-cyan); box-shadow: 0 0 8px var(--glow-cyan); }
+
+    .btn-primary-neon {
+      background: linear-gradient(95deg, #00e599, #00b7ff);
+      border: none; padding: 10px 36px; border-radius: 40px;
+      font-weight: 700; font-size: 0.8rem; color: #010b14;
+      cursor: pointer; transition: all 0.2s; box-shadow: 0 0 6px #00e599;
+      font-family: 'DM Mono', monospace;
+    }
+    .btn-primary-neon:hover { transform: scale(1.02); box-shadow: 0 0 20px #00e599; }
+
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 1.5rem; margin-bottom: 2rem;
+    }
+
+    .kpi-card-neon {
+      background: rgba(10, 20, 36, 0.65); backdrop-filter: blur(8px);
+      border-radius: 1.8rem; border: 1px solid rgba(0, 229, 153, 0.4);
+      padding: 1.3rem; transition: all 0.25s ease; box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+    .kpi-card-neon:hover {
+      border-color: var(--glow-cyan); transform: translateY(-3px);
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.2);
+    }
+
+    .kpi-icon { font-size: 2.2rem; filter: drop-shadow(0 0 4px cyan); margin-bottom: 12px; }
+    .kpi-value {
+      font-family: 'DM Mono', monospace; font-size: 1.9rem; font-weight: 600;
+      color: #ffffff; text-shadow: 0 0 3px var(--glow-green);
+    }
+    .kpi-label {
+      font-size: 0.7rem; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 2px; color: #94b5e0; margin-top: 8px;
+    }
+    .kpi-sub { font-size: 0.7rem; color: #66b2ff; }
+
+    .chart-card {
+      background: rgba(12, 22, 40, 0.6); backdrop-filter: blur(12px);
+      border-radius: 2rem; border: 1px solid rgba(0, 255, 200, 0.25);
+      padding: 1.5rem; transition: 0.2s; height: 100%;
+      display: flex; flex-direction: column; box-shadow: 0 10px 28px -8px rgba(0,0,0,0.5);
+    }
+
+    .chart-title {
+      font-size: 0.9rem; font-weight: 600; letter-spacing: 1px;
+      color: var(--glow-cyan); margin-bottom: 1.2rem;
+      display: flex; align-items: center; gap: 8px;
+      border-left: 3px solid #00e599; padding-left: 12px; text-transform: uppercase;
+    }
+
+    .chart-wrap { 
+      position: relative; 
+      flex: 1; 
+    }
+    
+    .chart-wrap-normal { min-height: 280px; }
+    .chart-wrap-grande { min-height: 400px; }
+    .chart-wrap-extra { min-height: 450px; }
+
+    .grid-2col { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.8rem; margin-bottom: 2rem; }
+
+    .funnel-wrap, .piramide-wrap { 
+      display: flex; 
+      flex-direction: column; 
+      gap: 16px; 
+      margin-top: 8px;
+      max-height: 480px;
+      overflow-y: auto;
+      padding-right: 12px;
+    }
+    
+    .piramide-wrap::-webkit-scrollbar {
+      width: 8px;
+    }
+    .piramide-wrap::-webkit-scrollbar-track {
+      background: #0a1325;
+      border-radius: 10px;
+    }
+    .piramide-wrap::-webkit-scrollbar-thumb {
+      background: #00e599;
+      border-radius: 10px;
+    }
+
+    .funnel-row, .pir-row { 
+      display: flex; 
+      align-items: center; 
+      gap: 20px; 
+      font-size: 0.85rem; 
+      margin-bottom: 14px; 
+      position: relative;
+    }
+
+    .funnel-label, .pir-label {
+      width: 160px;
+      font-weight: 600; 
+      color: #bdd3ff;
+      white-space: nowrap; 
+      overflow: hidden; 
+      text-overflow: ellipsis;
+      text-align: right; 
+      font-family: 'DM Mono', monospace;
+      font-size: 0.8rem;
+    }
+
+    .funnel-bar-wrap, .pir-bar-wrap {
+      flex: 1; 
+      background: #0a1325; 
+      border-radius: 40px;
+      height: 40px;
+      overflow: hidden; 
+      box-shadow: inset 0 0 6px #00000055;
+      position: relative;
+    }
+
+    .funnel-bar, .pir-bar {
+      height: 100%; 
+      border-radius: 40px;
+      display: flex; 
+      align-items: center; 
+      justify-content: flex-end;
+      padding-right: 12px;
+      font-weight: 800; 
+      font-size: 0.8rem;
+      color: #010b14;
+      transition: width 0.6s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+      background: linear-gradient(90deg, #00e599, #00c2ff); 
+      box-shadow: 0 0 6px cyan;
+      text-shadow: 0 0 2px rgba(255,255,255,0.5);
+      min-width: 32px;
+    }
+
+    .pir-bar.small-percent {
+      justify-content: flex-start;
+      padding-left: 8px;
+      padding-right: 0;
+    }
+    
+    .percent-outside {
+      margin-left: 8px;
+      font-weight: 700;
+      font-size: 0.75rem;
+      color: #00e599;
+      white-space: nowrap;
+      font-family: 'DM Mono', monospace;
+    }
+    
+    body.light-mode .percent-outside {
+      color: #007744;
+    }
+
+    .funnel-kg, .pir-kg {
+      font-family: 'DM Mono', monospace; 
+      font-size: 0.75rem;
+      color: #9bbaf0; 
+      width: 85px;
+      text-align: right;
+    }
+
+    .badge-temp {
+      font-size: 0.65rem; font-weight: 700; padding: 4px 14px;
+      border-radius: 40px; background: #0a1428; border: 1px solid;
+      white-space: nowrap;
+    }
+    .badge-alta  { border-color: #00e599; color: #aaffdd; background: #00e59920; }
+    .badge-media { border-color: #ffb347; color: #ffdc9f; background: #ffb34720; }
+    .badge-baja  { border-color: #3b82f6; color: #9ac8ff; background: #3b82f620; }
+
+    .loading-state {
+      display: flex; align-items: center; justify-content: center;
+      gap: 12px; padding: 40px; color: var(--glow-cyan);
+    }
+    .error-state {
+      display: flex; align-items: center; justify-content: center;
+      gap: 12px; padding: 40px; color: #ff6b6b; flex-direction: column;
+    }
+    .spinner {
+      width: 24px; height: 24px; border: 2px solid #2a4880;
+      border-top-color: #00e599; border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .empty-message {
+      text-align: center; padding: 40px;
+      color: var(--text-dim); font-family: 'DM Mono', monospace;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 1200px) {
+      .app-container { padding: 1rem; }
+      .grid-2col { grid-template-columns: 1fr; gap: 1rem; }
+      .funnel-label, .pir-label { width: 130px; font-size: 0.75rem; }
+      .badge-temp { font-size: 0.55rem; padding: 3px 10px; }
+      .chart-wrap-grande { min-height: 350px; }
+      .chart-wrap-extra { min-height: 380px; }
+      .funnel-wrap, .piramide-wrap { max-height: 400px; }
+    }
+    
+    @media (min-width: 1600px) {
+      .funnel-label, .pir-label { width: 180px; }
+      .funnel-kg, .pir-kg { width: 100px; }
+      .chart-wrap-grande { min-height: 450px; }
+      .chart-wrap-extra { min-height: 500px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-container">
+
+  <div class="neural-header">
+    <div class="brand">
+      <h1>🌿 Dashboard Ecológico</h1>
+      <div class="brand-sub" id="header-sub">>_ syncing data streams...</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-neon" id="btn-inicio-header">🏢 Panel General</button>
+      <button class="btn-neon" id="btn-tema">☀️ Tema Claro</button>
+      <button class="btn-neon" id="btn-logout">➜] Cerrar Sesión</button>
+    </div>
+  </div>
+
+  <div class="filter-neon-bar">
+    <div class="filter-group">
+      <label>⟁ AÑO</label>
+      <select id="filtro-anio">
+        <option value="todos">🌍 Todos los años</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>◷ MES</label>
+      <select id="filtro-mes">
+        <option value="0">🌍 Todos</option>
+        <option value="1">📅 Enero</option>
+        <option value="2">📅 Febrero</option>
+        <option value="3">📅 Marzo</option>
+        <option value="4">📅 Abril</option>
+        <option value="5">📅 Mayo</option>
+        <option value="6">📅 Junio</option>
+        <option value="7">📅 Julio</option>
+        <option value="8">📅 Agosto</option>
+        <option value="9">📅 Septiembre</option>
+        <option value="10">📅 Octubre</option>
+        <option value="11">📅 Noviembre</option>
+        <option value="12">📅 Diciembre</option>
+      </select>
+    </div>
+    <button class="btn-primary-neon" id="btn-filtrar">⟳ FILTRAR MATRIZ</button>
+  </div>
+
+  <div class="kpi-grid" id="kpis">
+    <div class="loading-state"><div class="spinner"></div> Cargando indicadores cuánticos...</div>
+  </div>
+
+  <div class="grid-2col">
+    <div class="chart-card">
+      <div class="chart-title">🌀 DISTRIBUCIÓN DE RESIDUOS</div>
+      <div class="chart-wrap chart-wrap-normal"><canvas id="chartPie"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">📈 RESIDUOS POR TIPO & MES</div>
+      <div class="chart-wrap chart-wrap-grande"><canvas id="chartResumen"></canvas></div>
+    </div>
+  </div>
+
+  <div class="grid-2col">
+    <div class="chart-card">
+      <div class="chart-title">♻️ REVALORIZABLES VS NO REVALORIZABLES</div>
+      <div class="chart-wrap chart-wrap-grande"><canvas id="chartReval"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">📊 VOLUMEN POR DEPARTAMENTO (FUNNEL)</div>
+      <div id="funnelWrap" class="funnel-wrap"><div class="empty-message">Esperando datos...</div></div>
+    </div>
+  </div>
+
+  <div class="grid-2col">
+    <div class="chart-card">
+      <div class="chart-title">🏨 RESIDUOS vs HUÉSPEDES</div>
+      <div class="chart-wrap chart-wrap-grande"><canvas id="chartHuespedes"></canvas></div>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+      <div class="kpi-card-neon"><div class="kpi-icon">🏨⚡</div><div class="kpi-value" id="val-huespedes">—</div><div class="kpi-label">HUÉSPEDES TOTALES</div></div>
+      <div class="kpi-card-neon"><div class="kpi-icon">👤📉</div><div class="kpi-value" id="val-kgph">— <span style="font-size:0.8rem;">kg</span></div><div class="kpi-label">HUELLA POR HUÉSPED</div></div>
+    </div>
+  </div>
+
+  <div class="grid-2col">
+    <div class="chart-card">
+      <div class="chart-title">🔺 PIRÁMIDE · TIPO DE RESIDUO</div>
+      <div id="piramideTipo" class="piramide-wrap"><div class="empty-message">Sin datos</div></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">🏢 PIRÁMIDE · ÁREA</div>
+      <div id="piramideDept" class="piramide-wrap"><div class="empty-message">Sin datos</div></div>
+    </div>
+  </div>
+
+  <div class="grid-2col">
+    <div class="chart-card">
+      <div class="chart-title">📅 PIRÁMIDE · MES / TEMPORADA</div>
+      <div id="piramideMes" class="piramide-wrap" style="max-height: 520px;"><div class="empty-message">Sin datos</div></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">📊 COMPOSICIÓN PORCENTUAL (MES)</div>
+      <div class="chart-wrap chart-wrap-extra"><canvas id="chartApilado"></canvas></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  Chart.register(ChartDataLabels);
+  
+  Chart.defaults.set('plugins.datalabels', {
+    color: '#ffffff',
+    font: { weight: 'bold', size: 12, family: 'DM Mono, monospace' },
+    formatter: function(value, context) {
+      if (value && value > 5) return Math.round(value) + '%';
+      return null;
+    },
+    align: 'center', anchor: 'center', offset: 0, clip: false
+  });
+
+  const MESES = ['','Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const TIPOS_LABEL = { organicos: 'ORGÁNICOS', inorganicos: 'INORGÁNICOS', reciclables: 'RECICLABLES', peligrosos: 'PELIGROSOS' };
+  const COLORES = { organicos: '#00e599', inorganicos: '#3b82f6', reciclables: '#00f0ff', peligrosos: '#f43f5e' };
+  const TEMP_COLOR = { alta: '#00e599', media: '#ffb347', baja: '#3b82f6' };
+
+  let chartPie = null, chartResumen = null, chartReval = null, chartHuespedes = null, chartApilado = null;
+
+  const CC = {
+    dark:  { tick: '#bbd9ff', tick2: '#ffb347', legend: '#caf0ff' },
+    light: { tick: '#0d2a4a', tick2: '#b86000', legend: '#0d2040' }
+  };
+  function gc() { return document.body.classList.contains('light-mode') ? CC.light : CC.dark; }
+  function fmt(n) { return Number(n||0).toLocaleString('es-MX', { minimumFractionDigits:2, maximumFractionDigits:2 }); }
+
+  function destroyAllCharts() {
+    [chartPie, chartResumen, chartReval, chartHuespedes, chartApilado].forEach(c => { if(c) c.destroy(); });
+    chartPie = chartResumen = chartReval = chartHuespedes = chartApilado = null;
+  }
+
+  function refreshChartsColors() {
+    const c = gc();
+    [chartPie, chartResumen, chartReval, chartHuespedes, chartApilado].forEach(ch => {
+      if (!ch) return;
+      if (ch.options.plugins?.legend?.labels) ch.options.plugins.legend.labels.color = c.legend;
+      if (ch.options.scales) {
+        Object.entries(ch.options.scales).forEach(([key, sc]) => {
+          if (sc.ticks) sc.ticks.color = (key === 'y2') ? c.tick2 : c.tick;
+        });
+      }
+      ch.update();
+    });
+  }
+
+  const btnTema = document.getElementById('btn-tema');
+  function aplicarTema(modo) {
+    if (modo === 'light') {
+        document.body.classList.add('light-mode');
+        btnTema.textContent = '🌙 Tema Oscuro';
+        Chart.defaults.set('plugins.datalabels', { color: '#0a0f1e' });
+    } else {
+        document.body.classList.remove('light-mode');
+        btnTema.textContent = '☀️ Tema Claro';
+        Chart.defaults.set('plugins.datalabels', { color: '#ffffff' });
+    }
+    localStorage.setItem('tema_dashboard', modo);
+    refreshChartsColors();
+    if (chartApilado) {
+        const newColor = modo === 'light' ? '#0a0f1e' : '#ffffff';
+        chartApilado.options.plugins.datalabels.color = newColor;
+        chartApilado.update();
+    }
+  }
+
+  btnTema.addEventListener('click', () => {
+    aplicarTema(document.body.classList.contains('light-mode') ? 'dark' : 'light');
+  });
+  aplicarTema(localStorage.getItem('tema_dashboard') || 'dark');
+
+  async function initFiltros() {
+    try {
+      const res = await fetch('/api/reportes-residuos/residuos');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const sel = document.getElementById('filtro-anio');
+      const anioActual = new Date().getFullYear();
+      const anios = data.aniosDisponibles?.length ? data.aniosDisponibles : [2024, 2025, 2026];
+      
+      // Mantener la opción "Todos" y agregar los años
+      sel.innerHTML = '<option value="todos">🌍 Todos los años</option>';
+      anios.forEach(a => {
+        const opt = document.createElement('option');
+        opt.value = a; 
+        opt.textContent = a;
+        if (a === anioActual) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    } catch(e) {
+      console.warn('Error init filtros:', e);
+      const sel = document.getElementById('filtro-anio');
+      sel.innerHTML = '<option value="todos">🌍 Todos los años</option>' +
+        '<option value="2024">2024</option>' +
+        '<option value="2025">2025</option>' +
+        '<option value="2026">2026</option>';
+    }
+  }
+
+  function showEmptyStates() {
+    const c = gc();
+    document.getElementById('kpis').innerHTML = `
+      <div class="kpi-card-neon"><div class="kpi-icon">⚖️⚡</div><div class="kpi-value">0 kg</div><div class="kpi-label">TOTAL RESIDUOS</div></div>
+      <div class="kpi-card-neon"><div class="kpi-icon">♻️🔋</div><div class="kpi-value">0 kg</div><div class="kpi-label">REVALORIZABLES</div></div>
+      <div class="kpi-card-neon"><div class="kpi-icon">🌿💚</div><div class="kpi-value">0 kg</div><div class="kpi-label">ORGÁNICOS</div></div>
+      <div class="kpi-card-neon"><div class="kpi-icon">🗑️🔷</div><div class="kpi-value">0 kg</div><div class="kpi-label">INORGÁNICOS</div></div>
+      <div class="kpi-card-neon"><div class="kpi-icon">⚠️☠️</div><div class="kpi-value">0 kg</div><div class="kpi-label">PELIGROSOS</div></div>
+      <div class="kpi-card-neon"><div class="kpi-icon">📀📊</div><div class="kpi-value">0</div><div class="kpi-label">REGISTROS</div></div>
+    `;
+    // Resto de gráficos vacíos...
+    document.getElementById('funnelWrap').innerHTML = '<div class="empty-message">📭 No hay datos para este período</div>';
+    document.getElementById('piramideTipo').innerHTML = '<div class="empty-message">📭 Sin datos de tipos</div>';
+    document.getElementById('piramideDept').innerHTML = '<div class="empty-message">📭 Sin datos por área</div>';
+    document.getElementById('piramideMes').innerHTML = '<div class="empty-message">📭 Sin datos por mes</div>';
+    document.getElementById('val-huespedes').textContent = '—';
+    document.getElementById('val-kgph').innerHTML = '— kg';
+  }
+
+  async function cargarReporte() {
+    const añoSeleccionado = document.getElementById('filtro-anio').value;
+    const mes = document.getElementById('filtro-mes').value;
+    const mesNum = parseInt(mes);
+    const mesTexto = mesNum === 0 ? 'TODOS' : MESES[mesNum];
+    
+    let añoTexto = añoSeleccionado === 'todos' ? 'TODOS' : añoSeleccionado;
+    document.getElementById('header-sub').innerHTML = `>_ 🔍 Buscando datos para ${mesTexto} ${añoTexto}...`;
+    document.getElementById('kpis').innerHTML = '<div class="loading-state"><div class="spinner"></div> Consultando nodo cuántico...</div>';
+    destroyAllCharts();
+
+    try {
+      let url;
+      if (añoSeleccionado === 'todos') {
+        // Si es "todos", no enviamos el parámetro año
+        url = `/api/reportes-residuos/residuos?mes=${mes}`;
+      } else {
+        url = `/api/reportes-residuos/residuos?año=${añoSeleccionado}&mes=${mes}`;
+      }
+      
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 10000);
+      const res = await fetch(url, { signal: ctrl.signal });
+      clearTimeout(t);
+      if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+      const data = await res.json();
+
+      const hasData = data.kpis && data.kpis.total_kg > 0 && data.kpis.total_registros > 0;
+      if (!hasData) {
+        document.getElementById('header-sub').innerHTML = `>_ ⚠️ SIN REGISTROS para ${mesTexto} ${añoTexto} · cambia de período`;
+        showEmptyStates();
+        return;
+      }
+
+      document.getElementById('header-sub').innerHTML = `>_ ✅ ${mesTexto} ${añoTexto}  |  ${data.kpis?.total_registros || 0} registros encontrados`;
+      renderAllData(data);
+
+    } catch(err) {
+      console.error('❌ Error cargando reporte:', err);
+      document.getElementById('header-sub').innerHTML = `>_ 🔌 ERROR · no se pudo conectar con el servidor`;
+      showEmptyStates();
+    }
+  }
+
+  function renderAllData(data) {
+    const k = data.kpis;
+    const pct_reval = k.total_kg > 0 ? ((k.revalorizables_kg / k.total_kg) * 100).toFixed(1) : 0;
+    document.getElementById('kpis').innerHTML = `
+      <div class="kpi-card-neon"><div class="kpi-icon">⚖️⚡</div><div class="kpi-value">${fmt(k.total_kg)} kg</div><div class="kpi-label">TOTAL RESIDUOS</div></div>
+      <div class="kpi-card-neon"><div class="kpi-icon">♻️🔋</div><div class="kpi-value">${fmt(k.revalorizables_kg)} kg</div><div class="kpi-label">REVALORIZABLES</div><div class="kpi-sub">${pct_reval}% del total</div></div>
+      <div class="kpi-card-neon"><div class="kpi-icon">🌿💚</div><div class="kpi-value">${fmt(k.organicos_kg)} kg</div><div class="kpi-label">ORGÁNICOS</div></div>
+      <div class="kpi-card-neon"><div class="kpi-icon">🗑️🔷</div><div class="kpi-value">${fmt(k.inorganicos_kg)} kg</div><div class="kpi-label">INORGÁNICOS</div></div>
+      <div class="kpi-card-neon"><div class="kpi-icon">⚠️☠️</div><div class="kpi-value">${fmt(k.peligroso_kg)} kg</div><div class="kpi-label">PELIGROSOS</div></div>
+      <div class="kpi-card-neon"><div class="kpi-icon">📀📊</div><div class="kpi-value">${k.total_registros}</div><div class="kpi-label">REGISTROS</div></div>
+    `;
+    
+    // Renderizar todos los gráficos (funciones existentes)
+    if (data.distribucion) renderPie(data.distribucion);
+    if (data.resumenTipoMes) renderResumenTipoMes(data.resumenTipoMes);
+    if (data.revalVsNoReval) renderReval(data.revalVsNoReval);
+    if (data.porDepartamento) renderFunnel(data.porDepartamento);
+    if (data.tipoMesPct) renderApilado(data.tipoMesPct);
+    if (data.tendencia && data.huespedesResumen) renderHuespedes(data.tendencia, data.huespedesResumen, data.huespedes);
+    if (data.piramideTipo) renderPiramideTipo(data.piramideTipo);
+    if (data.piramideArea) renderPiramideDept(data.piramideArea);
+    if (data.piramideMes) renderPiramideMes(data.piramideMes);
+  }
+
+  // Funciones de renderizado (igual que antes, pero sin el API fijo)
+  function renderPie(dist) {
+    const c = gc();
+    const ctx = document.getElementById('chartPie').getContext('2d');
+    if (!dist.length) {
+      chartPie = new Chart(ctx, { type:'doughnut', data:{ labels:['Sin datos'], datasets:[{ data:[1], backgroundColor:['#2a3a55'] }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ labels:{ color:c.legend } }, datalabels: { display: false } } } });
+      return;
+    }
+    chartPie = new Chart(ctx, {
+      type:'doughnut',
+      data:{ labels:dist.map(d=>TIPOS_LABEL[d.tipo_residuo]||d.tipo_residuo), datasets:[{ data:dist.map(d=>d.total_kg), backgroundColor:dist.map(d=>COLORES[d.tipo_residuo]||'#7c3aed'), borderColor:'#0a1225', borderWidth:3 }] },
+      options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ labels:{ color:c.legend } }, datalabels: { display: false } }, tooltip:{ callbacks:{ label:ctx=>` ${ctx.label}: ${fmt(ctx.raw)} kg` } } }
+    });
+  }
+
+  function renderResumenTipoMes(data) {
+    const c = gc();
+    const ctx = document.getElementById('chartResumen').getContext('2d');
+    if (!data.length) {
+      chartResumen = new Chart(ctx, { type:'bar', data:{ labels:['Sin datos'], datasets:[{ label:'Sin registros', data:[0], backgroundColor:'#2a3a55' }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ labels:{ color:c.legend } }, datalabels:{ display:false } }, scales:{ y:{ ticks:{ color:c.tick } } } } });
+      return;
+    }
+    const mesesNum = [...new Set(data.map(d => d.mes))].sort((a,b) => a - b);
+    const tipos    = [...new Set(data.map(d => d.tipo_residuo))];
+    const labels   = mesesNum.map(m => MESES[m]);
+    const datasets = tipos.map(tipo => ({
+      label: TIPOS_LABEL[tipo] || tipo,
+      data: mesesNum.map(m => {
+        const row = data.find(d => d.mes === m && d.tipo_residuo === tipo);
+        return row ? row.total_kg : 0;
+      }),
+      backgroundColor: (COLORES[tipo] || '#7c3aed') + 'aa',
+      borderColor: COLORES[tipo] || '#7c3aed'
+    }));
+    chartResumen = new Chart(ctx, {
+      type:'bar',
+      data:{ labels, datasets },
+      options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ labels:{ color:c.legend } }, datalabels:{ display:false } }, scales:{ y:{ ticks:{ color:c.tick, callback: v => fmt(v) } } } }
+    });
+  }
+
+  function renderReval(data) {
+    const c = gc();
+    const ctx = document.getElementById('chartReval').getContext('2d');
+    if (!data.length) {
+      chartReval = new Chart(ctx, { type:'bar', data:{ labels:['Sin datos'], datasets:[{ label:'Revalorizables', data:[0], backgroundColor:'#2a3a55' }] }, options:{ responsive:true, plugins:{ legend:{ labels:{ color:c.legend } }, datalabels: { display: false } }, scales:{ y:{ ticks:{ color:c.tick } } } } });
+      return;
+    }
+    chartReval = new Chart(ctx, {
+      type:'bar',
+      data:{ labels:data.map(d=>d.departamento), datasets:[
+        { label:'Revalorizables',    data:data.map(d=>d.revalorizables),    backgroundColor:'#00e599aa', borderColor:'#00e599' },
+        { label:'No Revalorizables', data:data.map(d=>d.no_revalorizables), backgroundColor:'#f43f5eaa', borderColor:'#f43f5e' }
+      ]},
+      options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ labels:{ color:c.legend } }, datalabels: { display: false } }, scales:{ y:{ ticks:{ callback:v=>fmt(v), color:c.tick } } } }
+    });
+  }
+
+  function renderFunnel(data) {
+    const wrap = document.getElementById('funnelWrap');
+    if (!data.length) { wrap.innerHTML='<div class="empty-message">📭 No hay datos de departamentos para este período</div>'; return; }
+    const total = data.reduce((s,d)=>s+Number(d.total_kg),0);
+    wrap.innerHTML = data.map(d=>{
+      const pct = total>0 ? Math.round((d.total_kg/total)*100) : 0;
+      const showInside = pct >= 12;
+      const barStyle = `width: ${pct}%;`;
+      const percentHtml = showInside ? `${pct}%` : '';
+      const barClass = showInside ? 'funnel-bar' : 'funnel-bar small-percent';
+      const outsidePercent = !showInside && pct > 0 ? `<span class="percent-outside">${pct}%</span>` : '';
+      return `<div class="funnel-row">
+        <div class="funnel-label">${d.departamento}</div>
+        <div class="funnel-bar-wrap">
+          <div class="${barClass}" style="${barStyle}">${percentHtml}</div>
+        </div>
+        ${outsidePercent}
+        <div class="funnel-kg">${fmt(d.total_kg)} kg</div>
+      </div>`;
+    }).join('');
+  }
+
+  function renderApilado(data) {
+  const c = gc();
+  const ctx = document.getElementById('chartApilado').getContext('2d');
+  if (!data.length) {
+    chartApilado = new Chart(ctx, { type:'bar', data:{ labels:['Sin datos'], datasets:[{ label:'Sin registros', data:[0], backgroundColor:'#2a3a55' }] }, options:{ responsive:true, plugins:{ legend:{ labels:{ color:c.legend } }, datalabels:{ display:false } }, scales:{ y:{ ticks:{ callback: v => v+'%', color:c.tick } } } } });
+    return;
+  }
+  const mesesNum = [...new Set(data.map(d => d.mes))].sort((a,b) => a - b);
+  const tipos    = [...new Set(data.map(d => d.tipo_residuo))];
+  const labels   = mesesNum.map(m => MESES[m]);
+
+  const totalesMes = {};
+  mesesNum.forEach(m => {
+    totalesMes[m] = data.filter(d => d.mes === m).reduce((s,d) => s + Number(d.total_kg), 0);
+  });
+
+  const datasets = tipos.map(tipo => ({
+    label: TIPOS_LABEL[tipo] || tipo,
+    data: mesesNum.map(m => {
+      const row = data.find(d => d.mes === m && d.tipo_residuo === tipo);
+      const kg  = row ? Number(row.total_kg) : 0;
+      return totalesMes[m] > 0 ? Math.round((kg / totalesMes[m]) * 1000) / 10 : 0;
+    }),
+    backgroundColor: (COLORES[tipo] || '#7c3aed') + 'cc',
+    borderColor: COLORES[tipo] || '#7c3aed',
+    borderRadius: 4,
+    borderWidth: 1
+  }));
+
+  const ordenTipos = ['organicos', 'reciclables', 'inorganicos', 'peligrosos'];
+  datasets.sort((a, b) => {
+    const aKey = Object.keys(TIPOS_LABEL).find(k => TIPOS_LABEL[k] === a.label) || '';
+    const bKey = Object.keys(TIPOS_LABEL).find(k => TIPOS_LABEL[k] === b.label) || '';
+    return ordenTipos.indexOf(aKey) - ordenTipos.indexOf(bKey);
+  });
+
+  const isLightMode = document.body.classList.contains('light-mode');
+  const labelColor  = isLightMode ? '#0a0f1e' : '#ffffff';
+
+  chartApilado = new Chart(ctx, {
+    type: 'bar',
+    data: { labels, datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: {
+        x: { stacked: true, ticks:{ color:c.tick }, grid:{ display:false } },
+        y: { stacked: true, max: 100, ticks:{ callback: v => v+'%', color:c.tick, stepSize:20 }, title:{ display:true, text:'Porcentaje (%)', color:c.tick } }
+      },
+      plugins: {
+        legend: { labels:{ color:c.legend, usePointStyle:true, boxWidth:12, font:{ size:11 } }, position:'bottom' },
+        tooltip: { callbacks:{ label: ctx => `${ctx.dataset.label}: ${ctx.raw}%` } },
+        datalabels: { display:true, color:labelColor, font:{ weight:'bold', size:12, family:'DM Mono, monospace' },
+          formatter: value => (value && value > 5) ? Math.round(value)+'%' : null,
+          align:'center', anchor:'center', offset:0 }
+      }
+    }
+  });
+}
+
+  function renderHuespedes(tendencia, huespedesResumen, huespedes) {
+  const c = gc();
+  if (huespedes && huespedes.total_huespedes !== undefined) {
+    document.getElementById('val-huespedes').textContent = Number(huespedes.total_huespedes||0).toLocaleString('es-MX');
+    const kgph = Number(huespedes.kg_por_huesped||0);
+    document.getElementById('val-kgph').innerHTML = `${kgph.toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:3})} <span style="font-size:0.7rem;">kg</span>`;
+  } else {
+    document.getElementById('val-huespedes').textContent='—';
+    document.getElementById('val-kgph').innerHTML='— kg';
+  }
+
+  const ctx = document.getElementById('chartHuespedes').getContext('2d');
+
+  if (!huespedesResumen?.length) {
+    chartHuespedes = new Chart(ctx, {
+      type:'line',
+      data:{ labels:['Sin datos'], datasets:[{ label:'Residuos', data:[0], borderColor:'#2a3a55' }] },
+      options:{ responsive:true, plugins:{ legend:{ labels:{ color:c.legend } }, datalabels:{ display:false } }, scales:{ y:{ ticks:{ color:c.tick } } } }
+    });
+    return;
+  }
+
+  const mesesNum = huespedesResumen.map(h => h.mes);
+  const labels   = mesesNum.map(m => MESES[m]);
+  const kgData   = mesesNum.map(m => {
+    const r = tendencia?.find(t => t.mes === m);
+    return r ? Number(r.revalorizables) + Number(r.no_revalorizables) : 0;
+  });
+  const hData = huespedesResumen.map(h => h.total_huespedes);
+
+  chartHuespedes = new Chart(ctx, {
+    data:{ labels, datasets:[
+      { type:'bar',  label:'Residuos (kg)', data:kgData, backgroundColor:'#00e59966', borderColor:'#00f0ff', borderWidth:2, yAxisID:'y'  },
+      { type:'line', label:'Huéspedes',     data:hData,  borderColor:'#ffb347', backgroundColor:'#ffb34722', borderWidth:2, pointRadius:3, tension:0.4, yAxisID:'y2' }
+    ]},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      scales:{
+        y:  { ticks:{ color:c.tick } },
+        y2: { position:'right', ticks:{ color:c.tick2 }, grid:{ drawOnChartArea:false } }
+      },
+      plugins:{
+        legend:{ labels:{ color:c.legend } },
+        datalabels:{ display:false }
+      }
+    }
+  });
+}
+
+  function renderPiramideGenerica(wrapId, data, labelKey, colorGetter, isAreaChart = false) {
+    const wrap = document.getElementById(wrapId);
+    if (!data?.length) { wrap.innerHTML='<div class="empty-message">📭 Sin datos</div>'; return; }
+    const total = data.reduce((s,d)=>s+Number(d.total_kg),0);
+    const paleta = ['#00e599','#00f0ff','#b06eff','#ffb347','#f43f5e','#3b82f6'];
+    wrap.innerHTML = data.map((d, idx) => {
+      const pct = total > 0 ? Math.round((d.total_kg/total)*100) : 0;
+      const showInside = pct >= 12;
+      const barWidth = pct;
+      const percentText = `${pct}%`;
+      const color = isAreaChart ? (colorGetter ? colorGetter(d, idx) : paleta[idx % paleta.length]) : (colorGetter ? colorGetter(d) : paleta[idx % paleta.length]);
+      const label = labelKey === 'tipo' ? (TIPOS_LABEL[d.tipo_residuo] || d.tipo_residuo) : (labelKey === 'area' ? d.area : (MESES[d.mes_num] || d.nombre_mes));
+      const barClass = showInside ? 'pir-bar' : 'pir-bar small-percent';
+      const barContent = showInside ? percentText : '';
+      const outsidePercent = !showInside && pct > 0 ? `<span class="percent-outside">${percentText}</span>` : '';
+      let badgeHtml = '';
+      if (labelKey === 'mes') {
+        const temp = d.temporada || 'media';
+        badgeHtml = `<span class="badge-temp badge-${temp}">${temp.toUpperCase()}</span>`;
+      }
+      return `<div class="pir-row">
+        <div class="pir-label" title="${label}">${label}</div>
+        <div class="pir-bar-wrap">
+          <div class="${barClass}" style="width: ${barWidth}%; background: ${color};">${barContent}</div>
+        </div>
+        ${outsidePercent}
+        ${badgeHtml}
+        <div class="pir-kg">${fmt(d.total_kg)} kg</div>
+      </div>`;
+    }).join('');
+  }
+
+  function renderPiramideTipo(data) { renderPiramideGenerica('piramideTipo', data, 'tipo', (d) => COLORES[d.tipo_residuo] || '#00e599', false); }
+  function renderPiramideDept(data) { renderPiramideGenerica('piramideDept', data, 'area', null, true); }
+  function renderPiramideMes(data) { renderPiramideGenerica('piramideMes', data, 'mes', (d) => TEMP_COLOR[d.temporada] || '#ffb347', false); }
+
+  function redirigirInicio() {
+    const rol = localStorage.getItem('rol_usuario');
+    const rutas = { 'Colaborador':'colaborador.html', 'Encargado':'encargado.html', 'Residente de Obra':'residente.html' };
+    window.location.href = rutas[rol] || 'index.html';
+  }
+
+  document.getElementById('btn-inicio-header').addEventListener('click', redirigirInicio);
+  document.getElementById('btn-logout').addEventListener('click', () => {
+    fetch('/api/auth/logout', { method:'POST', credentials:'include' })
+      .finally(() => { localStorage.clear(); window.location.href = '/login.html'; });
+  });
+  document.getElementById('btn-filtrar').addEventListener('click', () => cargarReporte());
+
+  (async () => {
+    await initFiltros();
+    await cargarReporte();
+  })();
+</script>
+</body>
+</html>
